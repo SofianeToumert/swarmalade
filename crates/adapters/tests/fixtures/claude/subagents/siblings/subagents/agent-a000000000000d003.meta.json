@@ -1,0 +1,9 @@
+{
+  "agentType": "general-purpose",
+  "description": "demo: count txt",
+  "toolUseId": "toolu_test04",
+  "spawnDepth": 1,
+  "finished": true,
+  "model": "demo-model",
+  "requestShape": "demo-shape"
+}

@@ -1,0 +1,9 @@
+{
+  "agentType": "general-purpose",
+  "description": "demo: mid one",
+  "toolUseId": "toolu_test07",
+  "spawnDepth": 1,
+  "finished": true,
+  "model": "demo-model",
+  "requestShape": "demo-shape"
+}

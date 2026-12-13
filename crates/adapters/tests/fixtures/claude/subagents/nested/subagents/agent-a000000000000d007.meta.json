@@ -1,0 +1,10 @@
+{
+  "agentType": "general-purpose",
+  "description": "demo: leaf txt",
+  "toolUseId": "toolu_test10",
+  "parentAgentId": "a000000000000d005",
+  "spawnDepth": 2,
+  "finished": true,
+  "model": "demo-model",
+  "requestShape": "demo-shape"
+}
