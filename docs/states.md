@@ -1,0 +1,421 @@
+# States and merge rules
+
+This page is the contract for the pure fold in `crates/core` (`core::fold`):
+which state each node is in, and how events from several sources merge into
+one model. It was written for [#6](https://github.com/SofianeToumert/swarmalade/issues/6) (M0, epic [#1](https://github.com/SofianeToumert/swarmalade/issues/1)).
+
+Fold tests will enforce it rule by rule. Changing a rule means changing this
+page and its test in the same change. Privacy rules (what the log keeps) live
+in `docs/privacy.md` ([#7](https://github.com/SofianeToumert/swarmalade/issues/7)), not here.
+
+## How to read this page
+
+Every rule is a table row whose first cell is its ID.
+
+- IDs are `PREFIX-n`: `ORD` ordering, `LATE` late and async arrival, `SRC`
+  source priority and availability, `DER` state derivation, `TR` transitions,
+  `WU` waiting_user, `WA` waiting_agent, `REL` relationships used by state
+  rules, `PROC` process, done and revival, `RET` retention, `JOIN` identity
+  joins.
+- IDs are stable: never renumbered or reused. A removed rule stays in its
+  table with the text "Retired" and the reason. New rules take the next free
+  number.
+- One fold test per rule (or per transition row). A test carries the ID in its
+  name, lower-case with underscores:
+  `fn wu_11_unrelated_tool_end_keeps_request`.
+- "Planned enforcement" names the issue whose fold tests are meant to assert
+  the rule. No such test exists yet.
+- `Dn` points to a decision taken where the design in epic
+  [#1](https://github.com/SofianeToumert/swarmalade/issues/1) is silent; see
+  [Decisions](#decisions).
+- Status, per rule:
+  - blank: settled;
+  - **pending Sx (#N)**: the semantic rule stands, but the named provider
+    signal or value waits on that spike. Its fold test may land after the
+    spike, and the spike's resolution updates the rule in the same change;
+  - **to confirm in #N**: a provider name no spike covers; the named
+    implementation issue confirms or corrects it.
+- Time: event time (the envelope `ts`) measures windows between events
+  (tombstones) and sets every deadline. `core` never reads the wall clock; the
+  caller supplies **`now`**. A deadline passes at a fold step, not at `now`
+  (see **deadline** below and ORD-8), and a time-driven change takes its
+  deadline instant as its timestamp (DER-2). So a replay and a live fold that
+  reach the same `now` give the same model (ORD-4, ORD-7).
+
+Terms:
+
+- **node**: `NodeKey {agent, scope, id}`.
+- **call**: an active tool call, keyed by `CallId` (the provider tool-use id
+  when present, else synthetic). It carries the turn it opened in.
+- **request**: an outstanding permission or input request. It carries the
+  turn it was raised in, or no turn tag (LATE-5, WU-6).
+- **turn**: one prompt-to-stop cycle of a node. The node's **current turn** is
+  the latest one started; it is **open** until it ends. An **earlier turn** is
+  a turn started before the current one (LATE-4).
+- **a new turn starting**: `TurnStarted` of a turn that is neither current
+  nor earlier (an untagged `TurnStarted` included, LATE-5), or LATE-4's
+  implicit start of an unseen turn by an event that opens something. Both count as `TurnStarted` of a new turn for WU-9 (D34), WU-6
+  and PROC-5 (revival).
+- **ending a turn**: `TurnEnded` of the current turn, LATE-5's implicit end
+  when a new turn starts, or PROC-8's `ResultReturned` for the node. Its
+  effects are DER-3 (calls) and WU-9 (requests).
+- **push event**: a hook record about the node. A Claude `permission_prompt`
+  Notification is not one (WU-14).
+- **`last_event_at`**: the `ts` of the latest record applied to the node, of
+  any kind. Display only: no rule reads it.
+- **direct child**: a child through the node's winning relationship (REL-1).
+- **working child**: a child whose state is `Working`, `WaitingUser` or
+  `WaitingAgent`. WA-4, WA-5, WA-6, TR-7, TR-8 and TR-9 all use this set.
+- **linked**: a delegation call is linked once it is correlated to its child
+  (REL-6).
+- **qualifying child**: a direct child whose spawn mode is non-background, or
+  unknown while the parent has no unlinked background delegation started in
+  the current turn (WA-5, D29).
+- **live**: any state but `Done`. `Disconnected` is live.
+- **activity observation**: a non-push observation that maps to live
+  activity in the SRC-6 table.
+- **state-bearing event**: a push event (WU-14's Notification excluded) or an
+  activity observation (SRC-6). `ProcessExited` also counts, but only where
+  a PROC rule names it (PROC-1, PROC-2, and the exit `ts` in PROC-4).
+  Discovery-only rows (RET-5), `RelationshipObserved` / `RelationshipClosed`
+  and metadata-only rows (the "Lifecycle and metadata" column of SRC-6) are
+  not state-bearing: a Codex `threads` poll, for example, never reconnects a
+  `Disconnected` node (PROC-6). DER-1 row 8 reads whether the node has had
+  one since it was created or revived. D35.
+- **deciding source**: the source whose facts decide the node's activity
+  (SRC-2).
+- **deadline**: an instant computed from event times. At a fold step, a
+  deadline has passed when that step's instant is after it. The step's
+  instant is the record's `ts` while folding records, and `now` only after
+  the last record. Deadline effects apply at their place in ORD-1 order
+  (ORD-8).
+
+## States
+
+| State | Fields | Meaning |
+|---|---|---|
+| `Unknown` | | Node known (discovery, process scan, relationship) but no state-bearing event (Terms) since it was created or revived |
+| `Working` | | Its deciding source says it is working (DER-1 row 7) |
+| `WaitingUser` | `uncertain: bool` | At least one outstanding request; `uncertain` per WU-15 |
+| `WaitingAgent` | `on: Option<NodeKey>`, `inferred: bool` | `inferred: false`: explicit wait or blocking foreground delegation (WA-1, WA-2), the only cases [#6](https://github.com/SofianeToumert/swarmalade/issues/6) allows; `inferred: true`: WA-5, from [#22](https://github.com/SofianeToumert/swarmalade/issues/22) (D15) |
+| `Idle` | `bg_children: u32` | Not working, not waiting; `bg_children` counts working direct children (WA-4) |
+| `Done` | `Exited` / `Finished` / `Stale` | Ended: process exit with exact ownership, finished by the provider, or aged out of `Disconnected` |
+| `Disconnected` | | Its host process exited but the node was only assumed to belong to it |
+
+"Needs you below" is a derived flag on a node, not a state: one of its
+descendants waits on the user (WA-7).
+
+## Semantic events
+
+| Event | Provider triggers (informative) | Status |
+|---|---|---|
+| `SessionStarted` | Claude `SessionStart`, `SubagentStart` (subagent node) | Subagent payload: pending S1 ([#8](https://github.com/SofianeToumert/swarmalade/issues/8)) |
+| `SessionEnded` | Claude `SessionEnd`, `SubagentStop` | |
+| `TurnStarted{turn}` | Claude `UserPromptSubmit`; Codex `task_started` / `turn_started`; OpenCode `task` resume of a known `task_id` | Claude turn ids: to confirm in [#25](https://github.com/SofianeToumert/swarmalade/issues/25); OpenCode: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) |
+| `TurnEnded{turn, how}` | Claude `Stop`; Codex `task_complete` / `turn_complete` (Completed), `turn_aborted` (Aborted) | |
+| `ToolStarted{call, name, delegating, background}` | Claude `PreToolUse`; OpenCode `tool.execute.before` | Claude background flag: pending S2 ([#9](https://github.com/SofianeToumert/swarmalade/issues/9)); OpenCode: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) |
+| `ToolEnded{call}` / `ToolFailed{call, reason}` | Claude `PostToolUse` / `PostToolUseFailure`; OpenCode `tool.execute.after` | |
+| `PermissionAsked{tool?, call?}` | Claude and Codex `PermissionRequest` (no call id); OpenCode `permission.asked` | OpenCode call id: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) |
+| `PermissionResolved{call?, outcome}` | Approve, deny, cancel signals | Pending S3 ([#10](https://github.com/SofianeToumert/swarmalade/issues/10)) |
+| `NeedsInput` / `InputResolved` | Claude Notification (type per S3); OpenCode `question.asked` | Pending S3 ([#10](https://github.com/SofianeToumert/swarmalade/issues/10)), S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) |
+| `RelationshipObserved` / `RelationshipClosed` | Claude meta `toolUseId`; Codex edges `open` / `closed`; OpenCode `parent_id` | Pending S1 ([#8](https://github.com/SofianeToumert/swarmalade/issues/8)), S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)) |
+| `ResultReturned{child, parent}` | Codex result-returned event; OpenCode parent's `task` call returning | Pending S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)), S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) |
+| `MessageSent`, `TaskCreated`, `TaskCompleted` | Claude SendMessage, `TaskCreated`, `TaskCompleted` | Pending S2 ([#9](https://github.com/SofianeToumert/swarmalade/issues/9)), S6 ([#13](https://github.com/SofianeToumert/swarmalade/issues/13)) |
+| `Observed{state}` | Pull, screen and process observations | Mapping in SRC-6 |
+| `ProcessExited{pid, proc_start}` | Process scan | |
+
+Provider triggers are informative: adapters own the mapping
+(`docs/adding-an-adapter.md`). A Claude `permission_prompt` Notification
+raises nothing (WU-14).
+
+## Ordering
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| ORD-1 | The fold applies records in ascending `(ts, kind_rank, src_rank, segment, offset)`, where `segment` and `offset` are the log file and line position. `kind_rank` comes right after `ts`, so precedence applies across sources (D13, user decision). | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| ORD-2 | `kind_rank` at equal `ts` is the explicit tie-precedence list below this table, lowest rank first (D1). ([#6](https://github.com/SofianeToumert/swarmalade/issues/6) acceptance item 2) | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| ORD-3 | `src_rank`: hook < pull < screen < proc. | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| ORD-4 | Determinism: the same log and the same `now` give an equal model. | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| ORD-5 | Delivery order does not matter: feeding the fold the same keyed records in any order (they are sorted by ORD-1 first) gives an equal model. This is a property test over permutations of the input before the canonical sort. | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| ORD-6 | Independent nodes commute. Two nodes are independent when no relationship, shared ownership record or join key links them. Interleaving their events in any way that keeps each node's own order gives an equal model (property test). Dependent nodes are ordered by ORD-1 only; cross-node rules (WA-4, WA-5, WA-7, PROC-7) read other nodes through derived predicates that DER-1 recomputes after every step, so their result is defined by the canonical order. No order-insensitivity is promised within one node. | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| ORD-7 | Incremental equivalence: when the live tailer appends a record whose ORD-1 key sorts before records already folded, the resulting model equals a full refold of the log in canonical order. How (rewind to a checkpoint and replay, for example) is the fold's choice. D24. | Cost: pending S12 ([#35](https://github.com/SofianeToumert/swarmalade/issues/35)) | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| ORD-8 | Deadlines are fold steps. A time-driven change (SRC-2 push deadline, WU-13, PROC-4, RET-2, RET-3) applies at its deadline instant, after every record with `ts` at or before that instant and before every record with a later `ts`. After the last record, the deadlines strictly before `now` apply in instant order; a deadline equal to `now` has not passed yet (Terms, deadline). Replay therefore equals live folding (ORD-4, ORD-7). D30. | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+
+ORD-2 ranks, lowest first:
+
+1. `SessionStarted`
+2. `TurnStarted`
+3. `ToolStarted`
+4. `PermissionAsked`, `NeedsInput`
+5. `PermissionResolved`, `InputResolved`
+6. `RelationshipObserved`, `RelationshipClosed`, `ResultReturned`,
+   `MessageSent`, `TaskCreated`, `TaskCompleted`, `Observed`
+7. `ToolEnded`, `ToolFailed`
+8. `TurnEnded`
+9. `SessionEnded`
+10. `ProcessExited`
+
+Ranks 1, 2, 3, 4 (`PermissionAsked`), 5 (`PermissionResolved`), 7, 8 and 9
+are the fixed tie precedence that [#20](https://github.com/SofianeToumert/swarmalade/issues/20) calls for. `NeedsInput` and `InputResolved` share
+the ranks of their permission analogues; rank 6 keeps other in-session
+activity inside an open turn; `ProcessExited` sorts last because an exit
+follows everything the process hosted (D1).
+
+## Late and async arrival
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| LATE-1 | `ToolEnded(C)` or `ToolFailed(C)` for a call `C` that is not active leaves a tombstone for `C` on that node at the end event's `ts`. A `ToolStarted(C)` applied later, with `ts` at most 10 min after the tombstone, is ignored. | Window sufficiency: pending S5 ([#12](https://github.com/SofianeToumert/swarmalade/issues/12)) | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| LATE-2 | A `ToolStarted(C)` more than 10 min after the tombstone opens a new call. | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| LATE-3 | `PermissionResolved(C)` applied before any request on `C` leaves a tombstone the same way; a request later correlated to `C` within 10 min is dropped. | Resolutions without a call id: pending S3 ([#10](https://github.com/SofianeToumert/swarmalade/issues/10)) | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| LATE-4 | Turn guard: once the node's current turn is `t2`, an event tagged with an earlier turn `t1` (one started before `t2`) may close what belongs to `t1` (end `t1`'s calls, resolve `t1`'s requests) but never opens anything: it adds no call, raises no request, and does not make `t1` current again. It never touches `t2`'s calls or requests. An event tagged with a turn `t3` the node has not seen is not an earlier-turn event. If it opens something (`TurnStarted`, `ToolStarted`, `PermissionAsked`, `NeedsInput`), it first starts `t3`: LATE-5's implicit end applies to the current turn, `t3` becomes current, then the event applies. This implicit start is a new turn starting (Terms) for WU-6, WU-9 and PROC-5. If it only closes (`ToolEnded`, `ToolFailed`, `PermissionResolved`, `InputResolved`, `TurnEnded`), it acts only on what it names by call id (LATE-1, LATE-3) and starts no turn. D33. | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| LATE-5 | Turn scoping (D25). `TurnEnded(t)` ends turn `t` only if `t` is current; for an earlier `t` it acts under LATE-4 alone. `TurnStarted(t2)` while `t1` is current ends `t1` first, with the effects of `TurnEnded(t1)` (ending a turn: DER-3, WU-9). `TurnStarted(t)` for the current turn changes nothing. Untagged events (no turn id) belong to the current turn at their ORD-1 position: an untagged `TurnEnded` ends the current turn; an untagged `TurnStarted` starts a new anonymous turn; untagged calls and requests are tagged with the current turn when it is open, and carry no turn tag otherwise. | Claude turn ids: to confirm in [#25](https://github.com/SofianeToumert/swarmalade/issues/25) | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+| LATE-6 | Tombstone windows use event time, never arrival order or `now`. | | [#20](https://github.com/SofianeToumert/swarmalade/issues/20) |
+
+## Source priority and availability
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| SRC-1 | Source priority for a node's activity: push (hook) > pull > screen > proc. | | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| SRC-2 | Deciding source, chosen before any activity predicate (D26). Push decides until the push deadline (last push event `ts` + 30 min) has passed at the fold step (ORD-8). After the deadline, the highest-priority other source with an activity observation of the node decides. When the node has no push event at all, the highest-priority source with an activity observation decides. If there is none, push keeps deciding with its existing facts (nothing expires by time alone, matching WU-12 and RET-1). | | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| SRC-3 | Stale push facts (D26): when another source first decides after the push deadline, whenever that happens (at the deadline itself if it already has an activity observation of the node, or later at its first activity observation), the node's open turn, its active calls that are not `background`, and its waits are suspended from that step on. Suspended facts never count for DER-1, even after push decides again; they can still be closed (a late `ToolEnded` closes its call without a tombstone). A new push event makes push decide again from new facts. | | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| SRC-4 | Scope: SRC-1 to SRC-3 arbitrate only activity (`Working`, `WaitingAgent`, `Idle`). Requests (WU), process exit (PROC-1, PROC-2) and end signals (PROC-7) apply whatever their source. | | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| SRC-5 | A source reporting `Unavailable` (for example a busy or missing SQLite database) contributes no observations and changes no node's state or lifecycle. D2. | Error mapping: pending S8 ([#15](https://github.com/SofianeToumert/swarmalade/issues/15)) | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| SRC-6 | Observations map to live activity and to lifecycle and metadata per the table below. | Claude `shell`: pending S4 ([#11](https://github.com/SofianeToumert/swarmalade/issues/11)); Codex edges: pending S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)) | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+
+SRC-6 observation mapping:
+
+| Source | Live activity | Lifecycle and metadata |
+|---|---|---|
+| Claude registry ([#26](https://github.com/SofianeToumert/swarmalade/issues/26)) | `busy` → working, `idle` → idle, `shell` pending S4 ([#11](https://github.com/SofianeToumert/swarmalade/issues/11)) | process ownership (PROC-9) |
+| Claude subagent meta ([#26](https://github.com/SofianeToumert/swarmalade/issues/26)) | none | `finished` → PROC-7, `revivedAt` → PROC-5 |
+| Codex `threads` ([#53](https://github.com/SofianeToumert/swarmalade/issues/53)) | none | discovery-only (RET-5), `archived` → PROC-7, edges `open` / `closed` → relationship facts only (RET-5, PROC-7; pending S7 [#14](https://github.com/SofianeToumert/swarmalade/issues/14)), cwd, branch, role, nickname, source |
+| OpenCode `session` table ([#57](https://github.com/SofianeToumert/swarmalade/issues/57)) | none | discovery-only (RET-5), `parent_id` relationships |
+| herdr screen ([#61](https://github.com/SofianeToumert/swarmalade/issues/61)) | herdr status values per [#61](https://github.com/SofianeToumert/swarmalade/issues/61), `blocked` included (it reads as working for DER-1 row 7); `blocked` also adds a screen request (WU-6), not-blocked removes it and starts the WU-13 timer | join keys only (JOIN-1) |
+| Process scan ([#62](https://github.com/SofianeToumert/swarmalade/issues/62)) | none | ownership, `ProcessExited` |
+
+SQLite access (`mode=ro`, reopen on replace, backoff) is adapter behaviour,
+not a fold rule: see S8 ([#15](https://github.com/SofianeToumert/swarmalade/issues/15)) and [#53](https://github.com/SofianeToumert/swarmalade/issues/53).
+
+## State derivation
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| DER-1 | After every applied record (and at each deadline), the node's state is recomputed from its facts by the first matching row of the list below this table. DER-1 is authoritative: the transitions table only lists its consequences. Ranking `WaitingUser` above `WaitingAgent` above `Working` is D3. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21), [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| DER-2 | `state_since` is the timestamp of the change: the `ts` of the record that caused it, or, for a time-driven change, its deadline instant (PROC-4 stale, SRC-2 push expiry, WU-13 uncertainty). It resets only when the state variant changes, not when fields change (`Idle{1}` → `Idle{2}`, or `uncertain` flipping). D4, D18. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21), [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| DER-3 | Ending a turn (Terms) ends that turn's active calls that are not `background`. Background calls persist. D5. | Background call representation: pending S6 ([#13](https://github.com/SofianeToumert/swarmalade/issues/13)) | [#21](https://github.com/SofianeToumert/swarmalade/issues/21), [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| DER-4 | Entering `Done` clears the node's activity facts: open turn, active calls, waits, outstanding requests (as Cancelled) and screen requests. Relationships, labels, counters and tombstones stay. A revived node starts with empty activity facts. D19. | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+
+DER-1 rows, first match wins:
+
+1. ended → `Done{how}`
+2. disconnected → `Disconnected`
+3. at least one outstanding request → `WaitingUser`
+4. pick the deciding source (SRC-2); rows 5 to 7 use only its facts
+5. push decides and WA-1 or WA-2 holds → `WaitingAgent{inferred: false}`
+6. WA-5 holds → `WaitingAgent{inferred: true}`
+7. the deciding source says working: for push, a current open turn or an
+   active, unsuspended call that is not `background`; for other sources,
+   their latest activity observation is working → `Working`
+8. the node has had a state-bearing event (Terms) since it was created or
+   revived → `Idle{bg_children}`
+9. otherwise → `Unknown`
+
+## Transitions
+
+Every state and transition with its trigger events
+([#6](https://github.com/SofianeToumert/swarmalade/issues/6) acceptance item 1).
+Each row is a consequence of DER-1 and cites the rules it follows. "To" is a
+state, or "re-derived" when DER-1 picks among several outcomes.
+
+| ID | From | To | Trigger | Guard | Rules |
+|---|---|---|---|---|---|
+| TR-1 | (new) | `Unknown` | A process scan or a `RelationshipObserved` names a node not in the model | No state-bearing event (Terms) yet; the record is neither discovery-only, nor ended, nor a Codex edge (RET-5) | DER-1, RET-5 |
+| TR-2 | (new), `Unknown` | `Idle{n}` | `SessionStarted`; idle observation; any other state-bearing event (Terms), such as a closing-only push event (`ToolEnded`, `TurnEnded`) on a new node | No turn, call or request | DER-1 row 8, RET-6 |
+| TR-3 | (new), `Unknown`, `Idle` | `Working` | `TurnStarted`; `ToolStarted` of a call that is neither a wait nor a foreground delegation nor `background`; working observation from the deciding source | No request; WA-5 does not hold | DER-1 row 7 |
+| TR-4 | (new), `Unknown`, `Idle`, `Working`, `WaitingAgent{inferred: true}` | `WaitingAgent{inferred: false}` | `ToolStarted` of an explicit-wait tool, or delegating and not background | No request; push decides | WA-1, WA-2 |
+| TR-5 | `Working`, `WaitingAgent` | `Idle{n}` | `TurnEnded` of the current turn; `ToolEnded`/`ToolFailed` of the last non-background call with no open turn; idle observation from the deciding source; `ResultReturned` for this node | No request, no remaining wait | DER-1, DER-3, PROC-8 |
+| TR-6 | `WaitingAgent{inferred: false}` | re-derived | The wait or delegation call ends or fails; the delegated child stops being live | none | DER-1 rows 5 to 8 (another wait, inferred wait, `Working` or `Idle`) |
+| TR-7 | `Working` | `WaitingAgent{inferred: true}` | A qualifying child becomes a working child (Terms, the WA-5 set); the last non-background call ends while one is working; an unlinked background delegation gets linked (D29), so unknown-mode children qualify again | Push decides; open turn; no unsuspended non-background active call | WA-5 |
+| TR-8 | `WaitingAgent{inferred: true}` | re-derived | A non-background call starts; no qualifying child is a working child (Terms) any more; a background delegation starts with no linked child, so unknown-mode children stop qualifying (D29); the turn ends | none | DER-1 rows 5, 7, 8 |
+| TR-9 | `Idle{n}` | `Idle{m}` | A direct child becomes or stops being a working child (Terms) | none | WA-4 |
+| TR-10 | (new), `Unknown`, `Working`, `WaitingAgent`, `Idle` | `WaitingUser` | `PermissionAsked`, `NeedsInput`; screen `blocked` newer than the last push event | none (a `Disconnected` node first reconnects through TR-20) | WU-1 to WU-6 |
+| TR-11 | `WaitingUser` | re-derived | Its last request resolves: `PermissionResolved`, `InputResolved`, `ToolEnded`/`ToolFailed` per WU-8, a turn ending or a new turn starting (WU-9), screen not-blocked for a screen request (WU-6) | none | DER-1 rows 4 to 9 |
+| TR-12 | `WaitingUser{uncertain: false}` | `WaitingUser{uncertain: true}` | WU-13 deadline passes; a `Correlated` or `Exact` request resolves, leaving only `Uncertain` or marked ones | Every remaining request is `Uncertain` or marked | WU-13, WU-15 |
+| TR-13 | `WaitingUser{uncertain: true}` | `WaitingUser{uncertain: false}` | Screen `blocked` clears a WU-13 mark; a new `Correlated` or `Exact` request | none | WU-13, WU-15 |
+| TR-14 | (new), any live state | `Done(Finished)` | `SessionEnded`; meta `finished`; Codex `archived`; OpenCode `session.deleted` | (new) only through `SessionEnded` (RET-6); the other triggers never create a node (RET-5) | PROC-7, DER-4, RET-6 |
+| TR-15 | `Disconnected` | `Done(Finished)` | Codex child: closed relationship, activity deriving `Idle`, and a known owning process that has exited with no live owner left, all at once, whatever came last | Ownership data exists (none: the child stays live); no reconnect (TR-20) since that exit, which clears the exited-owner fact; an `Exact` owner's exit gives TR-16 instead | PROC-7 |
+| TR-16 | any live state | `Done(Exited)` | `ProcessExited` matching an `Exact` owner of the node | pid and start time match | PROC-1, PROC-3 |
+| TR-17 | any live state but `Disconnected` | `Disconnected` | `ProcessExited` matching only `Assumed` owners | pid and start time match | PROC-2, PROC-3 |
+| TR-18 | `Disconnected` | `Done(Stale)` | PROC-4 deadline: the later of the exit `ts` and the last state-bearing event (Terms) `ts`, plus 2 h | The deadline has passed at the fold step (ORD-8) | PROC-4, DER-2, ORD-8 |
+| TR-19 | `Idle` (returned child) | `Working` | `TurnStarted` on the same node: Codex later turn ([#54](https://github.com/SofianeToumert/swarmalade/issues/54)), OpenCode `task_id` resume ([#57](https://github.com/SofianeToumert/swarmalade/issues/57)) | none | PROC-8, JOIN-1 |
+| TR-20 | `Disconnected` | re-derived | A state-bearing event (Terms) with `ts` after the exit | Not a discovery-only, relationship or metadata-only row (a Codex `threads` poll never reconnects) | PROC-6 |
+| TR-21 | `Done(*)` | re-derived | A revival trigger | none | PROC-5, DER-4 |
+| TR-22 | `Done(*)` | `Done(*)` | Any other event | none | PROC-6 |
+| TR-23 | any live state | re-derived | Another source first decides after the push deadline, at the deadline or at its first later activity observation (SRC-3); or a new push event after the deadline | none | SRC-2, SRC-3, DER-2 |
+| TR-24 | (new), `Unknown`, `Idle` | `WaitingAgent{inferred: true}` | `TurnStarted` while a qualifying direct child works | No request; push decides; no unsuspended non-background active call | WA-5, DER-1 row 6 |
+
+## waiting_user
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| WU-1 | `PermissionAsked` with a call id adds a request on that call, certainty `Exact`. | Which providers send one: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-2 | Without a call id, the request goes to the most recent active call on the node with the same tool name and no request yet. One candidate → `Correlated`. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-3 | Two or more candidates → certainty `Uncertain`; the request keeps its candidate set (D14, user decision). A candidate's `ToolEnded`/`ToolFailed` removes that call from the set; the request resolves when the set is empty, by WU-7, by its turn ending (WU-9) or by WU-10. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-4 | No candidate → request with no call, certainty `Correlated`, resolvable only by WU-7, WU-9 (its turn ending or, with no turn tag, the next new turn), WU-10 or the node entering `Done` (DER-4). This happens with `--minimal` hooks, where non-delegating tools have no `PreToolUse`. D6. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-5 | `NeedsInput` adds an input request with no call. | Claude Notification type: pending S3 ([#10](https://github.com/SofianeToumert/swarmalade/issues/10)); OpenCode `question.asked` payload: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-6 | Screen requests (D17). A screen `blocked` observation newer than the node's last push event adds one screen request (`Uncertain`) only if the node has no provider request; at most one per node. A screen request carries no turn tag. A screen not-blocked observation removes it at once; so do a new turn starting (Terms, WU-9) and `SessionEnded` (WU-10). | | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| WU-7 | `PermissionResolved(C)` / `InputResolved` remove the matching request. A `PermissionResolved(C)` whose `C` is in an `Uncertain` request's candidate set resolves that request (the resolution names the asking call). D16. | Resolutions without a call id: pending S3 ([#10](https://github.com/SofianeToumert/swarmalade/issues/10)) | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-8 | `ToolEnded(C)` resolves the request on `C` as Approved; `ToolFailed(C)` as Unknown. For an `Uncertain` request this happens only when `C` is the last call left in its candidate set (WU-3). | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-9 | Turn-scoped cancellation. Ending a turn (Terms) resolves that turn's requests as Cancelled; an earlier turn's `TurnEnded` resolves only that turn's requests (LATE-4). A new turn starting (Terms: `TurnStarted` of a new turn, such as Claude `UserPromptSubmit`, or LATE-4's implicit start) also cancels every request not tagged with an open turn: requests with no turn tag (screen requests, call-less requests raised with no open turn) and any left on a turn that already ended. This is the cancellation through a new prompt of [#21](https://github.com/SofianeToumert/swarmalade/issues/21). D25, D34. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-10 | `SessionEnded` clears all requests and active calls. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-11 | No event resolves a request except the resolutions in WU-3, WU-6 (a screen not-blocked observation, for a screen request only), WU-7, WU-8, WU-9 and WU-10, and the node entering `Done` (DER-4). In particular, `ToolEnded` or `ToolFailed` of a call outside the request's call (or candidate set) leaves it outstanding. Test: parallel calls A and B, A asks, B ends, attention stays. ([#6](https://github.com/SofianeToumert/swarmalade/issues/6) acceptance item 3) | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-12 | No timeouts: elapsed time never removes a request. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-13 | A provider request is marked uncertain when herdr reports not-blocked continuously for more than 15 s. The timer starts at the `ts` of the first not-blocked screen observation after the later of the request's raise and the last `blocked` observation; the deadline is that `ts` + 15 s. The request stays outstanding. A later `blocked` observation clears the mark. D8, D17. | | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| WU-14 | A Claude `permission_prompt` Notification never raises a request; with or without a matching request it changes nothing but `last_event_at` (Terms). It is not a push event: it does not move the SRC-2 push deadline, does not end SRC-3 suspension, and does not make a screen `blocked` observation older than the last push event (WU-6). | Lag measurement: pending S3 ([#10](https://github.com/SofianeToumert/swarmalade/issues/10)) | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+| WU-15 | `WaitingUser{uncertain}` is true when every outstanding request is `Uncertain` or marked by WU-13. | | [#21](https://github.com/SofianeToumert/swarmalade/issues/21) |
+
+The target of under 1 s from a `PermissionRequest` hook to attention on screen
+is not a fold rule: QA measures it end to end.
+
+## waiting_agent
+
+[#6](https://github.com/SofianeToumert/swarmalade/issues/6) allows `WaitingAgent{inferred: false}` only for WA-1 and WA-2. WA-5's
+inferred variant comes from [#22](https://github.com/SofianeToumert/swarmalade/issues/22), restricted so it
+never contradicts WA-3 (D15, D29).
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| WA-1 | An active call to an explicit-wait tool → `WaitingAgent{inferred: false}`. Codex `wait` is the expected name. | Codex `wait`: to confirm in [#52](https://github.com/SofianeToumert/swarmalade/issues/52); Claude blocking output reads: pending S6 ([#13](https://github.com/SofianeToumert/swarmalade/issues/13)) | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| WA-2 | An active call with `delegating && !background` → `WaitingAgent{inferred: false}` while its child is live or not yet known. | Claude `Agent` background field: pending S2 ([#9](https://github.com/SofianeToumert/swarmalade/issues/9)); call-to-child correlation: pending S1 ([#8](https://github.com/SofianeToumert/swarmalade/issues/8)); OpenCode `task`: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| WA-3 | A background delegation (`delegating && background`) never makes its parent `WaitingAgent` directly. Through WA-5 it never does so by its linked child, a known background child, nor, within the turn it was started in, by an unlinked unknown-mode child: while it was started in the current turn and is not yet linked to its child (REL-6), unknown-mode children do not qualify (D29). Across turns D29 applies as written: from the next turn on the call no longer stops unknown-mode children from qualifying, so its child, still unlinked and of unknown spawn mode, can trigger an inferred wait. ([#6](https://github.com/SofianeToumert/swarmalade/issues/6) acceptance item 4) | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| WA-4 | A node that derives `Idle` gets `bg_children` = number of direct children whose state is `Working`, `WaitingUser` or `WaitingAgent`, whatever their spawn mode. ([#6](https://github.com/SofianeToumert/swarmalade/issues/6) acceptance item 4) | Whether background Bash and tasks count as children: pending S6 ([#13](https://github.com/SofianeToumert/swarmalade/issues/13)) | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| WA-5 | Inferred wait (D15, user decision): push decides, the current turn is open, there is no unsuspended active call that is not `background`, and at least one qualifying direct child is a working child (Terms: `Working`, `WaitingUser` or `WaitingAgent`, the same set as WA-4) → `WaitingAgent{inferred: true}`. A qualifying child was spawned by a delegation call that was not `background`, or has unknown spawn mode (no linked spawn call, for example an `Inferred` relationship). An unknown-mode child qualifies unless the parent started, in the current turn, a background delegation that is not yet linked to a child; while such a call exists (started in the current turn and not yet linked, whether it has ended or not), unknown-mode children do not qualify (D29, user decision). Known background children never qualify: with only those working, the parent derives `Working` while its turn is open and `Idle{n}` once it ends. | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| WA-6 | `on` names the child of the most recently started active blocking call (ties by ORD-1); for WA-1, the waited target when the call names one; for WA-5, the qualifying child that most recently became a working child (Terms, the WA-5 set); otherwise none. D23. | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| WA-7 | A node is flagged "needs you below" when any descendant through winning relationships (open or closed, REL-5) is `WaitingUser`. | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+
+## Relationships used by state rules
+
+WA and RET rules depend on parentage; these are the relationship rules they
+read.
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| REL-1 | A node's parent is its winning relationship: highest confidence (`Exact` > `Correlated` > `Inferred`), ties to the earliest. | | [#19](https://github.com/SofianeToumert/swarmalade/issues/19) |
+| REL-2 | A child whose immediate parent is unknown attaches to its root session as `Inferred` until a better relationship arrives. | Claude parent signal: pending S1 ([#8](https://github.com/SofianeToumert/swarmalade/issues/8)); Codex: pending S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)) | [#19](https://github.com/SofianeToumert/swarmalade/issues/19) |
+| REL-3 | `RelationshipClosed` does not end the child (see PROC-7 for Codex). | | [#19](https://github.com/SofianeToumert/swarmalade/issues/19) |
+| REL-4 | Spawn depth never picks a parent. | | [#19](https://github.com/SofianeToumert/swarmalade/issues/19) |
+| REL-5 | A closed relationship stays eligible under REL-1 and still counts for WA-4, WA-5 and WA-7; the child's own state decides. D22. | | [#19](https://github.com/SofianeToumert/swarmalade/issues/19) |
+| REL-6 | A child's spawn mode (background, foreground, unknown) comes from the delegation call correlated to it; the call is then linked. A child with no linked call has unknown spawn mode. Spawn mode and links feed WA-3 and WA-5 (D29). | Correlation: pending S1 ([#8](https://github.com/SofianeToumert/swarmalade/issues/8)), S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)) | [#19](https://github.com/SofianeToumert/swarmalade/issues/19) |
+
+## Process, done and revival
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| PROC-1 | `ProcessExited{pid, proc_start}` → `Done(Exited)` for every live node in that process's `Exact` ownership set. ([#6](https://github.com/SofianeToumert/swarmalade/issues/6) acceptance item 5) | | [#62](https://github.com/SofianeToumert/swarmalade/issues/62) |
+| PROC-2 | The same exit → `Disconnected` for live nodes owned only with `Assumed` certainty. Nodes with no ownership by that process are unaffected. ([#6](https://github.com/SofianeToumert/swarmalade/issues/6) acceptance item 5) | | [#62](https://github.com/SofianeToumert/swarmalade/issues/62) |
+| PROC-3 | An exit matches an owner only on both `pid` and `proc_start` (pid reuse). | | [#62](https://github.com/SofianeToumert/swarmalade/issues/62) |
+| PROC-4 | `Disconnected` → `Done(Stale)` at the stale deadline: the later of the exit `ts` and the node's last state-bearing event (Terms) `ts`, plus 2 h. It applies at its place in ORD-1 order (ORD-8); `state_since` is that deadline (DER-2). | | [#62](https://github.com/SofianeToumert/swarmalade/issues/62) |
+| PROC-5 | Revival triggers revive the same `NodeKey`, never a new node: `SessionStarted` (resume) or a new turn starting (Terms: `TurnStarted`, or LATE-4's implicit start) with `ts` after the node became `Done`; Claude meta `revivedAt` newer than its finish; OpenCode `task_id` resume. DER-4 applies: nothing from before the end is restored. The generic `TurnStarted` trigger is D9 ([#54](https://github.com/SofianeToumert/swarmalade/issues/54) names a later Codex turn). | `revivedAt`: pending S4 ([#11](https://github.com/SofianeToumert/swarmalade/issues/11)); OpenCode resume: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| PROC-6 | On a `Done` node, any other event changes no state (TR-22). On a `Disconnected` node, a state-bearing event (Terms) with `ts` after the exit returns it to its derived state (TR-20). Discovery-only, relationship and metadata-only rows are not state-bearing: a Codex `threads` poll never reconnects the node. A reconnect also clears the exited-owner fact that PROC-7's closed edge reads. D10, D32, D35. | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| PROC-7 | `Done(Finished)` triggers: `SessionEnded` (Claude `SessionEnd`, `SubagentStop`); Claude meta `finished`; Codex `archived`; OpenCode `session.deleted`. Codex closed edge: a child derives `Done(Finished)` once its relationship is closed, its activity facts derive `Idle` (DER-1 rows 4 to 8), and it has a known owning process that has exited (PROC-3 match) with no live owner left, whichever of the three came last; `state_since` is the `ts` of that last one. Missing ownership data never meets the third condition, so a closed edge alone does not mark the child `Done` ([#54](https://github.com/SofianeToumert/swarmalade/issues/54)). An `Exact` owner's exit gives `Done(Exited)` first (PROC-1), so in practice this turns a `Disconnected` child (`Assumed` owner) into `Done(Finished)`. A reconnect (TR-20) clears the exited-owner fact, so a reconnected child needs a new exit before this applies (D32). Mapping every non-process end to `Finished` is D11; making the Codex case a derived condition (so it does not depend on the order of the child's events and the closure) is D28. | Codex edge population: pending S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)); OpenCode `session.deleted`: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| PROC-8 | `ResultReturned{child}` does not end the child: it ends the child's open turn, if any, as Completed (ending a turn, Terms: DER-3 ends its calls, WU-9 cancels its requests), so the child derives `Idle` and stays live; a later `TurnStarted` makes it `Working` on the same node (TR-19). D27. | Codex event: pending S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)); OpenCode task return: pending S9 ([#51](https://github.com/SofianeToumert/swarmalade/issues/51)) | [#54](https://github.com/SofianeToumert/swarmalade/issues/54), [#57](https://github.com/SofianeToumert/swarmalade/issues/57) |
+| PROC-9 | Ownership certainty: `Exact` when the process is known to host exactly that node set (Claude registry `pid` and `procStart` for the session and its in-process subagents; Codex hook parent-process chain with matching start time). `Assumed` otherwise, including any host process that owns more than one root session ([#62](https://github.com/SofianeToumert/swarmalade/issues/62)) and Codex `vscode` and `exec` hosts. D21. | Claude registry: pending S4 ([#11](https://github.com/SofianeToumert/swarmalade/issues/11)); Codex hosts: pending S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)) | [#62](https://github.com/SofianeToumert/swarmalade/issues/62) |
+
+A session that crashes without `SessionEnd` and without process data stays
+live by RET-1. Registry crash behaviour is pending S4 ([#11](https://github.com/SofianeToumert/swarmalade/issues/11)).
+Adapters must not emit activity observations from the stale registry file of a
+crashed session (check that its `pid` with `procStart` is alive first);
+otherwise RET-4 recreates the dropped node as a ghost.
+
+## Retention
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| RET-1 | A node whose state is not `Done` is never hidden or dropped because of its age or the age of its last event. `Disconnected` nodes age only through PROC-4. ([#6](https://github.com/SofianeToumert/swarmalade/issues/6) acceptance item 6) | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| RET-2 | A `Done` node is hidden from default views once its hide deadline, `state_since` + 30 min, has passed at the fold step (ORD-8). The show-done toggle shows it again. | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| RET-3 | A `Done` node is dropped from the model once its drop deadline, `state_since` + 24 h, has passed at the fold step (ORD-8). | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| RET-4 | After a drop, any state-bearing event (Terms: a push event or an activity observation) recreates the node under the same `NodeKey` (RET-5, RET-6). Discovery-only rows, relationships and other non-state-bearing rows never do. D12, D31. | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| RET-5 | Node creation by non-push records. An activity observation (SRC-6) that shows a node live creates it, or recreates it after a drop; this is how a live session older than the 7-day log window reappears. A process scan, or a `RelationshipObserved` from a record that is neither discovery-only, nor ended, nor a Codex edge, creates a node not in the model as `Unknown` (TR-1) but never recreates a dropped one (RET-4). Codex `open` edges are relationship facts: they never create a node on their own while no state-bearing event exists for it; they link the node once one creates it (RET-6). D36. Discovery-only records (Codex `threads` rows, OpenCode `session` rows without status) and records that show an ended node (Codex `archived`, meta `finished`, OpenCode deleted) never create or recreate a node: they only annotate nodes already in the model, relationships included. So they never bring back a node the model has seen end, and never leave a permanent live `Unknown` node (RET-1) for a session outside the log window. D20, D31. | Codex edge population: pending S7 ([#14](https://github.com/SofianeToumert/swarmalade/issues/14)) | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+| RET-6 | Node creation by push records. A push state-bearing event (Terms) for a node not in the model creates it under its `NodeKey`, and DER-1 derives its state: the "(new)" rows TR-2, TR-3, TR-4, TR-10, TR-14 and TR-24. A closing-only push event (`ToolEnded`, `TurnEnded`) derives `Idle` (TR-2); `SessionEnded` derives `Done(Finished)` (TR-14). After a drop the same event recreates the node (RET-4). D31. | | [#22](https://github.com/SofianeToumert/swarmalade/issues/22) |
+
+## Identity joins
+
+| ID | Rule | Status | Planned enforcement |
+|---|---|---|---|
+| JOIN-1 | Records join a node by the first matching key, in order: native ids within the scope; herdr `agent_session.value`; `HERDR_PANE_ID`; pid with `proc_start`; (kind, cwd, pid) for process-only nodes. A lower key never overrides a higher match. | | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| JOIN-2 | The pid-based keys (4 and 5) join only when exactly one node matches. With several matches (a shared host, [#62](https://github.com/SofianeToumert/swarmalade/issues/62)) the key is skipped and the next one is tried; if none is left, the record creates no join and only updates ownership (PROC-9). D21. | | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+| JOIN-3 | Task nodes use id `task:<task_id>` within their session scope, so two sessions' task `1` are distinct. | Id scoping: pending S6 ([#13](https://github.com/SofianeToumert/swarmalade/issues/13)) | [#63](https://github.com/SofianeToumert/swarmalade/issues/63) |
+
+## Outside this contract
+
+- Privacy and what the log keeps: `docs/privacy.md` ([#7](https://github.com/SofianeToumert/swarmalade/issues/7)).
+- Interaction dedupe and particles: [#44](https://github.com/SofianeToumert/swarmalade/issues/44).
+- SQLite access rules: S8 ([#15](https://github.com/SofianeToumert/swarmalade/issues/15)) and [#53](https://github.com/SofianeToumert/swarmalade/issues/53).
+- Display glyphs and layout: the TUI issues.
+- Latency and CPU targets: QA.
+
+## Pending markers
+
+| Marker | Issue | What it settles | Rules |
+|---|---|---|---|
+| S1 | [#8](https://github.com/SofianeToumert/swarmalade/issues/8) | Claude subagent parent and call correlation | REL-2, REL-6, WA-2, events table |
+| S2 | [#9](https://github.com/SofianeToumert/swarmalade/issues/9) | Agent tool background field, SendMessage | WA-2, events table |
+| S3 | [#10](https://github.com/SofianeToumert/swarmalade/issues/10) | Permission outcomes, Notification types, lag | LATE-3, WU-5, WU-7, WU-14, events table |
+| S4 | [#11](https://github.com/SofianeToumert/swarmalade/issues/11) | Registry lifecycle, `shell`, crash, `revivedAt` | SRC-6, PROC-5, PROC-9 |
+| S5 | [#12](https://github.com/SofianeToumert/swarmalade/issues/12) | Async hooks, ordering | LATE-1 |
+| S6 | [#13](https://github.com/SofianeToumert/swarmalade/issues/13) | Explicit waits, background Bash, task ids | WA-1, WA-4, DER-3, JOIN-3, events table |
+| S7 | [#14](https://github.com/SofianeToumert/swarmalade/issues/14) | Codex parent, result returned, ownership | REL-2, REL-6, PROC-7, PROC-8, PROC-9, SRC-6, RET-5, events table |
+| S8 | [#15](https://github.com/SofianeToumert/swarmalade/issues/15) | SQLite errors to `Unavailable` | SRC-5 |
+| S9 | [#51](https://github.com/SofianeToumert/swarmalade/issues/51) (M2) | OpenCode payloads, `task_id` resume, task return | WU-1, WU-5, WA-2, PROC-5, PROC-7, PROC-8, events table |
+| S12 | [#35](https://github.com/SofianeToumert/swarmalade/issues/35) (M1) | Fold cost, checkpoints | ORD-7 |
+| to confirm | [#25](https://github.com/SofianeToumert/swarmalade/issues/25) | Claude turn ids | LATE-5, events table |
+| to confirm | [#52](https://github.com/SofianeToumert/swarmalade/issues/52) | Codex `wait` tool name | WA-1 |
+
+S10 ([#16](https://github.com/SofianeToumert/swarmalade/issues/16): herdr sidebar, events hook, socket, focus) settles no state rule.
+
+## Decisions
+
+Decisions taken where the design in epic [#1](https://github.com/SofianeToumert/swarmalade/issues/1) is silent,
+cited as `Dn` in the rules above. Like rule IDs, they are never renumbered.
+
+| ID | Decision | Rules |
+|---|---|---|
+| D1 | Ranks for events outside the fixed tie precedence of [#20](https://github.com/SofianeToumert/swarmalade/issues/20) (epic [#1](https://github.com/SofianeToumert/swarmalade/issues/1)) | ORD-2 |
+| D2 | `Unavailable` sources change no state | SRC-5 |
+| D3 | Derivation order: `WaitingUser` over `WaitingAgent` over `Working` | DER-1 |
+| D4 | `state_since` resets only on a variant change | DER-2 |
+| D5 | Ending a turn ends its foreground calls | DER-3 |
+| D6 | A permission request with no candidate call is certain and call-less | WU-4 |
+| D7 | Retired: superseded by D17 | |
+| D8 | A later `blocked` clears the WU-13 uncertain mark | WU-13 |
+| D9 | `TurnStarted` after the end revives for every provider | PROC-5 |
+| D10 | Post-exit events reconnect a `Disconnected` node | PROC-6 |
+| D11 | Non-process ends map to `Done(Finished)` | PROC-7 |
+| D12 | Dropped nodes come back, same key, through any state-bearing event (push or activity observation); discovery-only rows never bring them back | RET-4 |
+| D13 | Order key `(ts, kind_rank, src_rank, segment, offset)` (user decision) | ORD-1 |
+| D14 | An `Uncertain` request keeps its candidate set (user decision) | WU-3, WU-8, WU-11 |
+| D15 | Inferred `WaitingAgent` stays, but only qualifying children (non-background or unknown spawn mode) trigger it; known background children never make the parent `WaitingAgent`: the parent is `Working` while its turn is open and `Idle{n}` once it ends. [#6](https://github.com/SofianeToumert/swarmalade/issues/6)'s "only" covers `inferred: false` (user decision) | WA-3, WA-4, WA-5 |
+| D16 | An explicit `PermissionResolved(C)` for a candidate resolves the `Uncertain` request | WU-7 |
+| D17 | Screen-only requests versus provider requests, and the 15 s timer start | WU-6, WU-13 |
+| D18 | Time-driven changes take their deadline instant as timestamp | DER-2 |
+| D19 | Entering `Done` clears activity facts; revival starts empty | DER-4 |
+| D20 | Ended pull records never create or recreate nodes | RET-5 |
+| D21 | Pid-based joins need a unique match; a host owning several root sessions is `Assumed` | JOIN-2, PROC-9 |
+| D22 | Closed relationships stay eligible and still count | REL-5 |
+| D23 | Which child `on` names | WA-6 |
+| D24 | Incremental fold equals a full refold | ORD-7 |
+| D25 | Turn scoping and the untagged fallback | LATE-5, WU-9, DER-3 |
+| D26 | Deciding source first; stale push facts suspended once another source first decides after the push deadline, whenever that happens; push keeps deciding with no fallback | SRC-2, SRC-3, TR-23 |
+| D27 | `ResultReturned` ends the child's open turn | PROC-8 |
+| D28 | The Codex closed-edge `Done` is a derived condition | PROC-7 |
+| D29 | An unknown-spawn-mode child qualifies for the inferred wait unless the parent started, in the current turn, a background delegation not yet linked to a child; while one exists (started in the current turn and not yet linked, ended or not), unknown-mode children do not qualify (user decision) | WA-3, WA-5, REL-6, TR-7, TR-8 |
+| D30 | Deadlines are fold steps placed in ORD-1 order; the step's instant is the record's `ts`, or `now` after the last record; a record at the deadline instant still sees it unpassed | ORD-8, SRC-2, PROC-4, RET-2, RET-3 |
+| D31 | Discovery-only pull records never create or recreate a node; they only annotate nodes already in the model. A push state-bearing event creates a never-seen node; after a drop any state-bearing event recreates it | RET-4, RET-5, RET-6, TR-1, TR-3, TR-10 |
+| D32 | The Codex closed-edge `Done` needs a known owning process that has exited and no live owner left; a reconnect clears the exited-owner fact; an `Exact` owner's exit gives `Done(Exited)` first | PROC-7, PROC-6, TR-15, TR-20 |
+| D33 | An event tagged with an unseen turn starts that turn if it opens something, and only closes what it names otherwise; the implicit start counts as a new turn starting for WU-6, WU-9 and PROC-5 | LATE-4, WU-6, WU-9, PROC-5 |
+| D34 | A new turn (including LATE-4's implicit start) also cancels requests not tagged with an open turn (screen requests, call-less requests raised with no open turn) | WU-9, WU-6, WU-4 |
+| D35 | State-bearing events are push events (WU-14's Notification excluded) and activity observations, plus `ProcessExited` where PROC rules name it; discovery-only, relationship and metadata-only rows are not, so they never reconnect a `Disconnected` node | DER-1, TR-18, TR-20, PROC-4, PROC-6 |
+| D36 | Codex `open` edges are relationship facts: they never create a node on their own while no state-bearing event exists for it | RET-5, SRC-6, TR-1 |
+
+Last updated: 2026-12-12, issue [#6](https://github.com/SofianeToumert/swarmalade/issues/6).

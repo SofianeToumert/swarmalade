@@ -20,6 +20,9 @@ cargo fmt --all --check && cargo clippy --all-targets --all-features -- -D warni
 - Tests are deterministic: inject `Home` and `Clock`, no sleeps, never read the
   real home directory, `~/.claude`, `~/.codex` or OpenCode config.
 - `core` and `viz` stay pure: no IO, no wall clock, no randomness.
+- State and merge rules are a contract (`docs/states.md`): fold tests name the
+  rule ID they assert, and a behaviour change updates the doc in the same
+  change.
 - Privacy is a contract (see `docs/privacy.md` once written): never persist
   prompts, tool inputs outside the capture allowlist, tool outputs, file
   contents, provider titles or names, or account fields. Error logs hold
