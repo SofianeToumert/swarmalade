@@ -1,0 +1,18 @@
+[package]
+name = "swarmalade-tui"
+description = "swarmalade terminal UI: tree, graph, ticker and detail pane"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish.workspace = true
+
+[dependencies]
+swarmalade-core.workspace = true
+swarmalade-viz.workspace = true
+
+[lints]
+workspace = true

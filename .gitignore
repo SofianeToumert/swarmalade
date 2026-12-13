@@ -1,0 +1,8 @@
+/target/
+**/*.rs.bk
+*.pending-snap
+*.snap.new
+.DS_Store
+.env
+.env.*
+/.agent-artifacts/

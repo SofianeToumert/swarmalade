@@ -1,0 +1,32 @@
+name: New agent support
+description: Ask for (or offer) an adapter for another AI coding agent
+labels: [new-agent]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See docs/adding-an-adapter.md for what an adapter needs.
+        Please share only synthetic payload examples: no real prompts, paths or ids.
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      description: Name, homepage and the version you use.
+    validations:
+      required: true
+  - type: textarea
+    id: hooks
+    attributes:
+      label: Hooks or plugin API
+      description: Does the agent offer hooks, a plugin API or an event stream? Link the docs.
+  - type: textarea
+    id: state
+    attributes:
+      label: Local state
+      description: Where does the agent keep sessions, subagents or status on disk (files, SQLite, sockets)?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I can help write or test the adapter

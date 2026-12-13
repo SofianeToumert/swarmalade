@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in swarmalade does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste prompts, tool output, file contents, home paths or account details.
+        Replace them with placeholders such as `/home/dev/project`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: If possible, a `swarmalade demo` scenario or a scrubbed log excerpt.
+  - type: input
+    id: version
+    attributes:
+      label: swarmalade version
+      description: Output of `swarmalade --version`.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, terminal, agent kinds and versions involved, and whether you run inside herdr.
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+[package]
+name = "swarmalade-core"
+description = "swarmalade data model: nodes, relationships, events and the pure state fold"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+
+[lints]
+workspace = true

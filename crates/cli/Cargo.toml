@@ -1,0 +1,26 @@
+[package]
+name = "swarmalade"
+description = "A live terminal dashboard for every AI coding agent on your machine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish.workspace = true
+
+[dependencies]
+swarmalade-core.workspace = true
+swarmalade-store.workspace = true
+swarmalade-adapters.workspace = true
+swarmalade-install.workspace = true
+swarmalade-viz.workspace = true
+swarmalade-tui.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "swarmalade"
+path = "src/main.rs"
