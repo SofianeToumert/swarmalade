@@ -15,6 +15,9 @@ internals to move.
    cargo test --all
    ```
 
+4. New dependencies: add the version to the root `[workspace.dependencies]`
+   and see [docs/dependencies.md](docs/dependencies.md).
+
 ## Tests
 
 - Tests are deterministic: inject the home directory and the clock, never
