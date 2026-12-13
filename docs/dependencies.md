@@ -39,6 +39,7 @@ crate opts in, commit the resulting `Cargo.lock` update with it (CI builds with
 | proptest (dev) | 1.12.0 | defaults | core, viz | 1.88 | Added beyond the [issue #5](https://github.com/SofianeToumert/swarmalade/issues/5) list, for property tests. |
 | tempfile (dev) | 3.27.0 | defaults | store, install, adapters, cli | 1.63 | |
 | assert_cmd (dev) | 2.2.2 | defaults | cli (hook shim tests) | 1.85 | |
+| unicode-segmentation (dev) | 1.14.0 | defaults | xtask | 1.85 | Check grapheme boundaries in Ratatui snapshot rows (HYG-2). |
 
 ## Not used
 

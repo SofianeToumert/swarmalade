@@ -37,9 +37,11 @@ Any other agent process is shown through a process scan, with less detail.
 - **Explicit hooks only.** Hooks are installed only by
   `swarmalade hooks install`, which shows a diff, asks, keeps a backup and
   only appends. Uninstall is supported.
-- **Private by default.** Everything stays on your machine. The log keeps
-  short agent-written summaries for 7 days and never keeps prompts or
-  prompt-derived titles.
+- **Private by default.** Everything stays on your machine. The log holds
+  short agent-written summaries, kept 7 days while swarmalade runs and
+  pruned by whole day; it never keeps prompts or prompt-derived titles, and
+  `hooks uninstall` offers to delete it. See
+  [docs/privacy.md](docs/privacy.md).
 - **Fun but clear.** Motion can be full, reduced or off; `NO_COLOR` and an
   ASCII mode are supported, and colour is never the only signal.
 

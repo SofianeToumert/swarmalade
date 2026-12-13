@@ -20,4 +20,6 @@ An agent kind plugs into swarmalade through three pieces, all in
 - [ ] Theme entry (glyph and colour)
 - [ ] Support matrix row in the README
 - [ ] A line in a demo scenario
-- [ ] Privacy review: no prompt-derived titles or names persisted
+- [ ] Privacy review: a source field table (with its Locations line) for the
+  new agent in [docs/privacy.md](privacy.md), and no prompt-derived titles or
+  names persisted

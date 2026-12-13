@@ -23,7 +23,9 @@ cargo fmt --all --check && cargo clippy --all-targets --all-features -- -D warni
 - State and merge rules are a contract (`docs/states.md`): fold tests name the
   rule ID they assert, and a behaviour change updates the doc in the same
   change.
-- Privacy is a contract (see `docs/privacy.md` once written): never persist
+- Privacy is a contract (`docs/privacy.md`): store, shim, adapter,
+  installer, output and TUI tests name the rule ID they assert, and a
+  behaviour change updates the doc in the same change. Never persist
   prompts, tool inputs outside the capture allowlist, tool outputs, file
   contents, provider titles or names, or account fields. Error logs hold
   scrubbed codes only.
@@ -31,7 +33,9 @@ cargo fmt --all --check && cargo clippy --all-targets --all-features -- -D warni
   (`demo:` free text, `/home/dev/...` paths, fake ids). The hygiene test in
   `xtask/tests/hygiene.rs` enforces it; never weaken it to pass.
 - The hook shim always exits 0, never writes stdout or stderr, and never
-  blocks.
+  blocks. Aborts it cannot catch are silenced and given status 0 by the
+  installed hook command (`docs/privacy.md` INST-8), so the agent always
+  sees status 0 and no output.
 - Hooks are installed only through explicit `swarmalade hooks install`.
   Never write Codex `trusted_hash`, never touch other tools' hook entries, and
   never install into real agent configs from tests or scripts: use
