@@ -1,0 +1,11 @@
+{
+  "demo_unknown": 1,
+  "agentType": "general-purpose",
+  "description": "demo: task",
+  "finished": true,
+  "model": "demo-model",
+  "parentAgentId": "a000000000000d012",
+  "requestShape": "demo-shape",
+  "spawnDepth": 2,
+  "toolUseId": "toolu_test27"
+}

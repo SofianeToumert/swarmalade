@@ -24,6 +24,8 @@ use unicode_segmentation::UnicodeSegmentation;
 const FREE_TEXT_FIELDS: &[&str] = &[
     "title",
     "description",
+    "task_description",
+    "task_subject",
     "summary",
     "message",
     "name",
@@ -1705,6 +1707,8 @@ fn hyg_2_payload_and_transcript_keys_are_free_text() {
         "error",
         "transcript_path",
         "last_assistant_message",
+        "task_description",
+        "task_subject",
     ] {
         let leaked = format!(r#"{{"{key}": "real words"}}"#);
         assert_eq!(non_demo_free_text(&leaked), [key], "{key} not checked");

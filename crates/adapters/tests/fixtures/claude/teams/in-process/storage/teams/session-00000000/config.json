@@ -1,0 +1,36 @@
+{
+  "demo_unknown": {
+    "demo_key": 1,
+    "demo_key_2": 1,
+    "demo_key_3": "demo: x"
+  },
+  "createdAt": 1,
+  "leadAgentId": "team-lead@session-00000000",
+  "leadSessionId": "00000000-0000-4000-8000-00000000001d",
+  "members": [
+    {
+      "agentId": "team-lead@session-00000000",
+      "agentType": "demo-lead-type",
+      "backendType": "in-process",
+      "cwd": "/home/dev/demo",
+      "joinedAt": 1,
+      "name": "demo:team-lead",
+      "subscriptions": [],
+      "tmuxPaneId": "demo-pane"
+    },
+    {
+      "agentId": "demo-worker@session-00000000",
+      "agentType": "general-purpose",
+      "backendType": "in-process",
+      "color": "blue",
+      "cwd": "/home/dev/demo",
+      "joinedAt": 1,
+      "model": "demo-model",
+      "name": "demo:demo-worker",
+      "planModeRequired": false,
+      "subscriptions": [],
+      "tmuxPaneId": "demo-pane"
+    }
+  ],
+  "name": "demo:session-00000000"
+}

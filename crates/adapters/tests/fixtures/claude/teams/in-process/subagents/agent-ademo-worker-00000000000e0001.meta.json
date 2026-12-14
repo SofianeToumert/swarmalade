@@ -1,0 +1,12 @@
+{
+  "demo_unknown": 1,
+  "agentType": "demo-worker",
+  "color": "blue",
+  "description": "demo: task",
+  "model": "demo-model",
+  "name": "demo:demo-worker",
+  "planModeRequired": false,
+  "requestShape": "demo-shape",
+  "spawnDepth": 0,
+  "teamName": "session-00000000"
+}

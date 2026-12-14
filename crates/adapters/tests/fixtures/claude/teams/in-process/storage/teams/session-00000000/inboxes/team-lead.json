@@ -1,0 +1,12 @@
+[
+  {
+    "demo_unknown": 1,
+    "demo_unknown_inbox": "demo: x",
+    "color": "blue",
+    "from": "demo-worker",
+    "read": false,
+    "text": "demo:{\"demo_key\": \"demo: x\", \"from\": \"demo-worker\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"type\": \"idle_notification\"}",
+    "timestamp": "2026-01-01T00:00:00.000Z",
+    "type": "demo-type"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "demo_unknown": 1,
+  "agentType": "demo-helper",
+  "description": "demo: task",
+  "finished": true,
+  "model": "demo-model",
+  "requestShape": "demo-shape",
+  "spawnDepth": 1,
+  "toolUseId": "toolu_test54"
+}

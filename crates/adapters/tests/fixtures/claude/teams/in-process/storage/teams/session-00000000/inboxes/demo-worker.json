@@ -1,0 +1,12 @@
+[
+  {
+    "demo_unknown": 1,
+    "demo_unknown_inbox": "demo: x",
+    "from": "team-lead",
+    "read": false,
+    "summary": "demo: summary",
+    "text": "demo: hello\ndemo: more",
+    "timestamp": "2026-01-01T00:00:00.000Z",
+    "type": "demo-type"
+  }
+]
