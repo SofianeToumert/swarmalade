@@ -31,7 +31,7 @@ cargo fmt --all --check && cargo clippy --all-targets --all-features -- -D warni
   scrubbed codes only.
 - Public-repo hygiene: fixtures, snapshots, docs and examples are synthetic
   (`demo:` free text, `/home/dev/...` paths, fake ids). The hygiene test in
-  `xtask/tests/hygiene.rs` enforces it; never weaken it to pass.
+  `xtask/tests/hygiene/` enforces it; never weaken it to pass.
 - The hook shim always exits 0, never writes stdout or stderr, and never
   blocks. Aborts it cannot catch are silenced and given status 0 by the
   installed hook command (`docs/privacy.md` INST-8), so the agent always

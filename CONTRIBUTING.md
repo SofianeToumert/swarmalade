@@ -25,7 +25,7 @@ internals to move.
 - Fixtures are synthetic. Free-text values (titles, descriptions, summaries,
   messages, names) start with `demo:`. A captured payload must go through
   `cargo xtask scrub-fixture` before it is committed.
-- The hygiene test (`xtask/tests/hygiene.rs`) fails on home paths, email
+- The hygiene test (`xtask/tests/hygiene/`) fails on home paths, email
   addresses, account ids, token prefixes and non-`demo:` free text in shipped
   files. Set `SWARMALADE_HYGIENE_EXTRA` to add your own patterns locally.
 
