@@ -48,7 +48,30 @@ const FREE_TEXT_FIELDS: &[&str] = &[
     "query",
     "url",
     "output",
+    "mcp_server",
 ];
+
+/// Keys whose string value, outside a payload container, must be one of a
+/// closed set of provider codes or, like a free-text value, empty or `demo:`
+/// (HYG-2). Claude `reason`: the `Interrupt` set (privacy.md CLH-14) and the
+/// `SessionEnd` values the fixtures hold; `PermissionDenied` `reason` is free
+/// text (CLH-15). Inside a payload container the key is an ordinary leaf.
+const CLOSED_SET_FIELDS: &[(&str, &[&str])] = &[(
+    "reason",
+    &[
+        "stop",
+        "permission_denied",
+        "rewind",
+        "other",
+        "prompt_input_exit",
+    ],
+)];
+
+fn closed_set_member(key: &str, value: &[u8]) -> bool {
+    CLOSED_SET_FIELDS
+        .iter()
+        .any(|(k, set)| *k == key && set.iter().any(|v| v.as_bytes() == value))
+}
 
 /// Keys whose object or array value, like that of every `FREE_TEXT_FIELDS`
 /// key, is a payload container: every string leaf at any depth must be empty
@@ -63,6 +86,7 @@ const PAYLOAD_CONTAINERS: &[&str] = &[
     "arguments",
     "input",
     "output",
+    "permission_suggestions",
 ];
 
 /// Directories scanned recursively, relative to the repo root.
@@ -625,6 +649,18 @@ fn is_structural_leaf_key(key: &str) -> bool {
     STRUCTURAL_LEAF_KEYS.contains(&key) || key.ends_with("_id")
 }
 
+/// Whether a member key inside a payload container (its raw text) could hold
+/// free text: it must be identifier-like (an ASCII letter or `_`, then letters,
+/// digits, `_` or `-`) or `demo:` vocabulary. A container keyed by user text,
+/// such as AskUserQuestion `answers` keyed by the question, fails (HYG-2).
+fn member_key_leaks(raw: &[u8]) -> bool {
+    let ident = raw
+        .first()
+        .is_some_and(|&c| c.is_ascii_alphabetic() || c == b'_')
+        && raw.iter().all(|&c| is_key_byte(c));
+    !(ident || raw.starts_with(b"demo:"))
+}
+
 /// Whether a JSON scalar token (outside a string) is a literal, a number or a
 /// `...` placeholder, not hidden text.
 fn is_json_scalar(token: &[u8]) -> bool {
@@ -763,6 +799,12 @@ fn container_walk(
         if syn == Syntax::Toml && p >= no_key_before {
             let (segments, end) = toml_key_path(b, p);
             if let (Some(last), Some(after)) = (segments.last(), separator(b, end, syn)) {
+                if segments.iter().any(|k| member_key_leaks(k.as_bytes())) {
+                    if stop_at_leak {
+                        return (true, after);
+                    }
+                    leaked = true;
+                }
                 if let Some(level) = frames.last_mut().map(|f| &mut f.key) {
                     *level = Some(normalize_key(last));
                 }
@@ -779,6 +821,12 @@ fn container_walk(
                 return (true, s.next); // the enclosing string ends
             }
             if let Some(after) = key_separator(b, s.next, depth, syn) {
+                if member_key_leaks(&b[s.start..s.end]) {
+                    if stop_at_leak {
+                        return (true, s.next);
+                    }
+                    leaked = true;
+                }
                 let key = normalize_key(&String::from_utf8_lossy(&b[s.start..s.end]));
                 if let Some(level) = frames.last_mut().map(|f| &mut f.key) {
                     *level = Some(key);
@@ -840,6 +888,12 @@ fn container_walk(
             && is_key_byte(b[p])
             && let Some(after) = separator(b, j, syn)
         {
+            if member_key_leaks(&b[p..j]) {
+                if stop_at_leak {
+                    return (true, j);
+                }
+                leaked = true;
+            }
             if let Some(level) = frames.last_mut().map(|f| &mut f.key) {
                 *level = Some(normalize_key(&String::from_utf8_lossy(&b[p..j])));
             }
@@ -926,8 +980,9 @@ fn line_end(b: &[u8], p: usize) -> usize {
 }
 
 /// A YAML mapping key at `p` (bare or quoted) followed by `:` and a blank or
-/// the end of the line: the normalised key and the index past the `:`.
-fn yaml_key_at(b: &[u8], p: usize, syn: Syntax) -> Option<(String, usize)> {
+/// the end of the line: the normalised key, the index past the `:` and
+/// whether the raw key could hold free text (`member_key_leaks`).
+fn yaml_key_at(b: &[u8], p: usize, syn: Syntax) -> Option<(String, usize, bool)> {
     let (key, end) = match read_string(b, p, 0, syn) {
         Some(s) => (&b[s.start..s.end], s.next),
         None => {
@@ -939,8 +994,13 @@ fn yaml_key_at(b: &[u8], p: usize, syn: Syntax) -> Option<(String, usize)> {
     if key.is_empty() || b.get(end) != Some(&b':') {
         return None;
     }
-    (end + 1 == b.len() || whitespace_len(b, end + 1) > 0)
-        .then(|| (normalize_key(&String::from_utf8_lossy(key)), end + 1))
+    (end + 1 == b.len() || whitespace_len(b, end + 1) > 0).then(|| {
+        (
+            normalize_key(&String::from_utf8_lossy(key)),
+            end + 1,
+            member_key_leaks(key),
+        )
+    })
 }
 
 /// A YAML block-style container (a nested mapping or sequence) under the key
@@ -987,7 +1047,8 @@ fn yaml_block_container_leaks(
         }
         let col = q - p;
         let (key, value) = match yaml_key_at(b, q, syn) {
-            Some((k, after)) => (Some(k), skip_blanks(b, after)),
+            Some((_, _, true)) => return true,
+            Some((k, after, false)) => (Some(k), skip_blanks(b, after)),
             None => (None, q),
         };
         let leaf = key.clone().unwrap_or_else(|| enclosing.clone());
@@ -1061,6 +1122,16 @@ fn yaml_block_scalar(b: &[u8], p: usize, col: usize) -> (bool, usize) {
 
 /// A YAML scalar ends before a comment or the next flow or Debug field.
 fn yaml_plain_leaks(b: &[u8], p: usize, flow: bool, wrapped: bool) -> bool {
+    let v = yaml_plain_value(b, p, flow, wrapped);
+    let literal = matches!(
+        v.to_ascii_lowercase().as_str(),
+        "" | "null" | "~" | "true" | "false" | "none"
+    ) || v.parse::<f64>().is_ok();
+    !(literal || v.starts_with("demo:"))
+}
+
+/// The YAML plain scalar at `p`, trimmed.
+fn yaml_plain_value(b: &[u8], p: usize, flow: bool, wrapped: bool) -> String {
     let end = (p..b.len())
         .find(|&m| {
             b[m] == b'\n'
@@ -1070,12 +1141,7 @@ fn yaml_plain_leaks(b: &[u8], p: usize, flow: bool, wrapped: bool) -> bool {
         })
         .unwrap_or(b.len());
     let text = String::from_utf8_lossy(&b[p..end]);
-    let v = text.trim().trim_end_matches(',').trim_end();
-    let literal = matches!(
-        v.to_ascii_lowercase().as_str(),
-        "" | "null" | "~" | "true" | "false" | "none"
-    ) || v.parse::<f64>().is_ok();
-    !(literal || v.starts_with("demo:"))
+    text.trim().trim_end_matches(',').trim_end().to_string()
 }
 
 /// Whether the value after the key `key`, which starts at `start` and ends at
@@ -1115,20 +1181,26 @@ fn value_leaks(
     let p = skip_wrappers(b, raw, if depth == 1 { Syntax::Json } else { syn });
     let inner = if depth == 1 { Syntax::Json } else { syn };
     if let Some(s) = read_string(b, p, depth, inner) {
-        return string_leaks(b, &s, key);
+        let closed = s.next != s.end && closed_set_member(key, &b[s.start..s.end]);
+        return !closed && string_leaks(b, &s, key);
     }
     match b.get(p) {
         Some(b'{' | b'[' | b'(') => container_leaks(b, p, depth, inner, key).0,
-        Some(_) if syn.yaml() && depth == 0 => yaml_plain_leaks(b, p, flow, p != raw),
+        Some(_) if syn.yaml() && depth == 0 => {
+            !closed_set_member(key, yaml_plain_value(b, p, flow, p != raw).as_bytes())
+                && yaml_plain_leaks(b, p, flow, p != raw)
+        }
         _ => false, // null, numbers, booleans
     }
 }
 
-/// The normalised key if it is a free-text key or a payload container.
+/// The normalised key if it is a free-text key, a payload container or a
+/// closed-set key.
 fn checked_key(key: &str) -> Option<String> {
     let key = normalize_key(key);
-    let listed =
-        FREE_TEXT_FIELDS.contains(&key.as_str()) || PAYLOAD_CONTAINERS.contains(&key.as_str());
+    let listed = FREE_TEXT_FIELDS.contains(&key.as_str())
+        || PAYLOAD_CONTAINERS.contains(&key.as_str())
+        || CLOSED_SET_FIELDS.iter().any(|(k, _)| *k == key);
     listed.then_some(key)
 }
 
@@ -1292,6 +1364,24 @@ fn toml_value_leaks(b: &[u8], v: usize, leaf: &str) -> (bool, usize) {
     }
 }
 
+/// Whether a TOML key path names a payload-container member key that could
+/// hold free text (`member_key_leaks`). Member keys are the segments after
+/// the first checked one; with `scoped` false, the path is already inside a
+/// container and every segment is a member key.
+fn toml_member_keys_leak(segments: &[String], scoped: bool) -> bool {
+    let first = if scoped {
+        match segments.iter().position(|s| checked_key(s).is_some()) {
+            Some(k) => k + 1,
+            None => return false,
+        }
+    } else {
+        0
+    };
+    segments[first..]
+        .iter()
+        .any(|s| member_key_leaks(s.as_bytes()))
+}
+
 /// TOML tables: a `[table]` or `[[table]]` header with a checked key in its
 /// path opens a payload container that lasts until the next header. Each leaf
 /// follows the payload-container rule under its last key segment. Returns the
@@ -1309,6 +1399,12 @@ fn toml_table_leaks(b: &[u8]) -> Vec<String> {
             let open = if b.get(p + 1) == Some(&b'[') { 2 } else { 1 };
             let (segments, _) = toml_key_path(b, p + open);
             table = segments.iter().find_map(|s| checked_key(s));
+            if let Some(scope) = table
+                .clone()
+                .filter(|_| toml_member_keys_leak(&segments, true))
+            {
+                found.push(scope);
+            }
             p = line_end(b, p);
             continue;
         }
@@ -1319,7 +1415,8 @@ fn toml_table_leaks(b: &[u8]) -> Vec<String> {
             continue;
         };
         let (leaks, next) = toml_value_leaks(b, skip_blanks(b, after), &normalize_key(last));
-        if let Some(scope) = table.clone().filter(|_| leaks) {
+        let keys_leak = toml_member_keys_leak(&segments, false);
+        if let Some(scope) = table.clone().filter(|_| leaks || keys_leak) {
             found.push(scope);
         }
         p = line_end(b, next);
@@ -1392,7 +1489,8 @@ fn bare_fields(b: &[u8], syn: Syntax, found: &mut Vec<String>, flow_quotes: &mut
                 && let Some(after) = separator(b, end, syn)
             {
                 if let Some(scope) = parents.iter().find_map(|k| checked_key(k))
-                    && toml_value_leaks(b, skip_blanks(b, after), &normalize_key(last)).0
+                    && (toml_value_leaks(b, skip_blanks(b, after), &normalize_key(last)).0
+                        || toml_member_keys_leak(&segments, true))
                 {
                     found.push(scope);
                 }
@@ -2062,6 +2160,131 @@ fn hyg_2_payload_container_leaves_are_checked_at_any_depth() {
     ] {
         assert!(non_demo_free_text(ok).is_empty(), "{ok} flagged");
     }
+}
+
+#[test]
+fn hyg_2_permission_suggestions_leaves_are_checked_at_any_depth() {
+    for leak in [
+        r#"{"permission_suggestions": [{"type": "addRules", "rules": [{"toolName": "Bash", "ruleContent": "touch secret"}]}]}"#,
+        r#"{"permission_suggestions": [{"type": "addDirectories", "directories": ["../real-project"]}]}"#,
+        r#"{"permission_suggestions": [{"type": "setMode", "mode": "acceptEdits", "destination": "session"}]}"#,
+    ] {
+        assert!(!non_demo_free_text(leak).is_empty(), "{leak} passed");
+    }
+    for ok in [
+        r#"{"permission_suggestions": [{"type": "addRules", "rules": [{"toolName": "demo: Bash", "ruleContent": "demo: touch demo-a.txt"}]}]}"#,
+        r#"{"permission_suggestions": [{"type": "addDirectories", "directories": ["demo:/home/dev/demo"], "destination": "demo: session"}]}"#,
+        r#"{"permission_suggestions": []}"#,
+    ] {
+        assert!(non_demo_free_text(ok).is_empty(), "{ok} flagged");
+    }
+}
+
+#[test]
+fn hyg_2_reason_is_a_closed_set_or_demo_text() {
+    check_fields(
+        Syntax::Json,
+        &[
+            // Claude `PermissionDenied` `reason` is classifier free text (CLH-15).
+            r#"{"hook_event_name": "PermissionDenied", "reason": "blocked: force push to main"}"#,
+            r#"{"reason": "Stop"}"#,
+            r#"{"reason": "stop "}"#,
+            r#"{"reason": ["stop"]}"#,
+            r#"{"reason": {"code": "stop"}}"#,
+            r#"{"payload": "{\"reason\":\"user typed this\"}"}"#,
+        ],
+        &[
+            r#"{"hook_event_name": "Interrupt", "reason": "permission_denied"}"#,
+            r#"{"reason": "stop"}"#,
+            r#"{"reason": "rewind"}"#,
+            r#"{"reason": "other"}"#,
+            r#"{"hook_event_name": "SessionEnd", "reason": "prompt_input_exit"}"#,
+            r#"{"reason": "demo: [demo-policy] x"}"#,
+            r#"{"reason": ""}"#,
+            r#"{"reason": null}"#,
+        ],
+    );
+    // The closed set holds only at the top-level key: inside a payload
+    // container `reason` is an ordinary leaf and must stay `demo:`.
+    check_fields(
+        Syntax::Json,
+        &[r#"{"tool_input": {"reason": "stop"}}"#],
+        &[r#"{"tool_input": {"reason": "demo: stop"}}"#],
+    );
+    check_fields(
+        Syntax::Yaml,
+        &["reason: user typed this\n", "reason: 'Stop'\n"],
+        &[
+            "reason: stop\n",
+            "reason: \"permission_denied\"\n",
+            "reason: demo: x\n",
+        ],
+    );
+    check_fields(
+        Syntax::Toml,
+        &["reason = \"user typed this\"\n"],
+        &["reason = \"other\"\n"],
+    );
+}
+
+#[test]
+fn hyg_2_mcp_server_is_free_text() {
+    check_fields(
+        Syntax::Json,
+        &[
+            r#"{"hook_event_name": "PermissionDenied", "mcp_server": "acme-internal"}"#,
+            r#"{"mcpServer": "acme-internal"}"#,
+        ],
+        &[
+            r#"{"mcp_server": "demo: server"}"#,
+            r#"{"mcp_server": null}"#,
+        ],
+    );
+}
+
+#[test]
+fn hyg_2_member_keys_inside_payload_containers_are_checked() {
+    check_fields(
+        Syntax::Json,
+        &[
+            // AskUserQuestion `answers` is keyed by the question text.
+            r#"{"tool_input": {"answers": {"Which database should we use?": "demo: x"}}}"#,
+            r#"{"tool_response": {"answers": {"real question": "demo: x"}}}"#,
+            r#"{"tool_input": {"/home/dev/real-file.rs": 1}}"#,
+            r#"{"tool_input": {"1st": true}}"#,
+            r#"{"permission_suggestions": [{"rules": {"touch secret": null}}]}"#,
+            r#"{"payload": "{\"real question\":\"demo: x\"}"}"#,
+        ],
+        &[
+            r#"{"tool_input": {"answers": {"demo: which one?": "demo: x"}}}"#,
+            r#"{"tool_input": {"answers": {"demo_key": "demo: x"}, "multiSelect": false}}"#,
+            r#"{"tool_input": {"run_in_background": true, "subagent-type": "general-purpose"}}"#,
+            r#"{"payload": "{\"demo: q\":\"demo: x\"}"}"#,
+        ],
+    );
+    check_fields(
+        Syntax::Yaml,
+        &[
+            "tool_input: {\"real question\": demo: x}\n",
+            "tool_input:\n  \"real question\": demo: x\n",
+        ],
+        &[
+            "tool_input: {\"demo: q\": demo: x}\n",
+            "tool_input:\n  answers:\n    demo_key: demo: x\n",
+        ],
+    );
+    check_fields(
+        Syntax::Toml,
+        &[
+            "tool_input = { \"real question\" = \"demo: x\" }\n",
+            "[tool_input]\n\"real question\" = \"demo: x\"\n",
+            "tool_input.\"real question\" = \"demo: x\"\n",
+        ],
+        &[
+            "tool_input = { answers = { \"demo: q\" = \"demo: x\" } }\n",
+            "[tool_input]\nanswers.demo_key = \"demo: x\"\n",
+        ],
+    );
 }
 
 #[test]
