@@ -1,0 +1,25 @@
+{
+  "pid": 43104,
+  "sessionId": "00000000-0000-4000-8000-000000000038",
+  "cwd": "/home/dev/demo",
+  "startedAt": 1767690000385,
+  "procStart": "Tue Jan  6 09:00:00 2026",
+  "version": "2.1.347",
+  "peerProtocol": 1,
+  "peerFeatures": [
+    "notify_idle",
+    "reply_across_default_dirs",
+    "artifact_yield"
+  ],
+  "kind": "interactive",
+  "entrypoint": "cli",
+  "pidDomain": "darwin",
+  "asksForConvertedSkills": null,
+  "tmux": "demo:demo-session:@1.%1",
+  "name": "demo: session demo-leak-name",
+  "nameSource": "derived",
+  "nameSince": 1767690000700,
+  "status": "idle",
+  "updatedAt": 1767690011450,
+  "statusUpdatedAt": 1767690011450
+}

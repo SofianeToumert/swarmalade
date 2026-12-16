@@ -1,0 +1,13 @@
+{
+  "agentType": "general-purpose",
+  "demo_key": false,
+  "demo_key_2": false,
+  "demo_key_3": "demo-demo-key-3",
+  "demo_key_4": false,
+  "description": "demo: helper",
+  "finished": true,
+  "model": "demo-model",
+  "requestShape": "demo-request-shape",
+  "spawnDepth": 1,
+  "toolUseId": "toolu_test109"
+}

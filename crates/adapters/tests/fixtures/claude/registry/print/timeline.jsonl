@@ -1,0 +1,8 @@
+{"seq": 1, "dt_ms": 600, "source": "registry", "op": "create", "path": "sessions/43120.json", "doc": {"pid": 43120, "sessionId": "00000000-0000-4000-8000-000000000049", "cwd": "/home/dev/demo", "startedAt": 1767690000380, "procStart": "Tue Jan  6 09:00:00 2026", "version": "2.1.347", "peerProtocol": 1, "peerFeatures": ["notify_idle", "reply_across_default_dirs", "artifact_yield"], "kind": "interactive", "entrypoint": "sdk-cli", "pidDomain": "darwin", "asksForConvertedSkills": null, "tmux": "demo:demo-session:@1.%1", "name": "demo: session demo-leak-name", "nameSource": "derived", "nameSince": 1767690000600}}
+{"seq": 2, "dt_ms": 640, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 3, "dt_ms": 700, "source": "registry", "op": "modify", "path": "sessions/43120.json", "doc": {"pid": 43120, "sessionId": "00000000-0000-4000-8000-000000000049", "cwd": "/home/dev/demo", "startedAt": 1767690000380, "procStart": "Tue Jan  6 09:00:00 2026", "version": "2.1.347", "peerProtocol": 1, "peerFeatures": ["notify_idle", "reply_across_default_dirs", "artifact_yield"], "kind": "interactive", "entrypoint": "sdk-cli", "pidDomain": "darwin", "asksForConvertedSkills": null, "tmux": "demo:demo-session:@1.%1", "name": "demo: session demo-leak-name", "nameSource": "derived", "nameSince": 1767690000600, "status": "busy", "updatedAt": 1767690000700, "statusUpdatedAt": 1767690000700}}
+{"seq": 4, "dt_ms": 720, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 5, "dt_ms": 3300, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 6, "dt_ms": 3350, "source": "registry", "op": "delete", "path": "sessions/43120.json"}
+{"seq": 7, "dt_ms": 3420, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 8, "dt_ms": 3600, "source": "process", "op": "exit", "pid": 43120}

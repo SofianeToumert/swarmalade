@@ -1,0 +1,23 @@
+{"seq": 1, "dt_ms": 300, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 2, "dt_ms": 1380, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 3, "dt_ms": 3900, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 4, "dt_ms": 3990, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 5, "dt_ms": 4000, "source": "hook", "op": "hook", "hook_line": 5}
+{"seq": 6, "dt_ms": 4080, "source": "meta", "op": "create", "path": "projects/-home-dev-demo/00000000-0000-4000-8000-000000000051/subagents/agent-a000000000000d044.meta.json", "doc": {"agentType": "general-purpose", "demo_key": false, "demo_key_2": false, "demo_key_3": "demo-demo-key-3", "demo_key_4": false, "demo_key_5": false, "description": "demo: sleeper", "model": "demo-model", "requestShape": "demo-request-shape", "spawnDepth": 1, "toolUseId": "toolu_test111"}}
+{"seq": 7, "dt_ms": 5230, "source": "hook", "op": "hook", "hook_line": 6}
+{"seq": 8, "dt_ms": 20550, "source": "hook", "op": "hook", "hook_line": 7}
+{"seq": 9, "dt_ms": 94390, "source": "hook", "op": "hook", "hook_line": 8}
+{"seq": 10, "dt_ms": 247050, "source": "hook", "op": "hook", "hook_line": 9}
+{"seq": 11, "dt_ms": 258580, "source": "hook", "op": "hook", "hook_line": 10}
+{"seq": 12, "dt_ms": 285670, "source": "hook", "op": "hook", "hook_line": 11}
+{"seq": 13, "dt_ms": 296930, "source": "hook", "op": "hook", "hook_line": 12}
+{"seq": 14, "dt_ms": 413300, "source": "hook", "op": "hook", "hook_line": 13}
+{"seq": 15, "dt_ms": 415520, "source": "hook", "op": "hook", "hook_line": 14}
+{"seq": 16, "dt_ms": 415630, "source": "hook", "op": "hook", "hook_line": 15}
+{"seq": 17, "dt_ms": 415640, "source": "hook", "op": "hook", "hook_line": 16}
+{"seq": 18, "dt_ms": 415750, "source": "meta", "op": "replace", "path": "projects/-home-dev-demo/00000000-0000-4000-8000-000000000051/subagents/agent-a000000000000d044.meta.json", "doc": {"agentType": "general-purpose", "demo_key": false, "demo_key_2": false, "demo_key_3": "demo-demo-key-3", "demo_key_4": false, "demo_key_5": false, "description": "demo: sleeper", "model": "demo-model", "requestShape": "demo-request-shape", "spawnDepth": 1, "toolUseId": "toolu_test111"}}
+{"seq": 19, "dt_ms": 417180, "source": "hook", "op": "hook", "hook_line": 17}
+{"seq": 20, "dt_ms": 462230, "source": "hook", "op": "hook", "hook_line": 18}
+{"seq": 21, "dt_ms": 462350, "source": "hook", "op": "hook", "hook_line": 19}
+{"seq": 22, "dt_ms": 462410, "source": "meta", "op": "replace", "path": "projects/-home-dev-demo/00000000-0000-4000-8000-000000000051/subagents/agent-a000000000000d044.meta.json", "doc": {"agentType": "general-purpose", "demo_key": false, "demo_key_2": false, "demo_key_3": "demo-demo-key-3", "demo_key_4": false, "demo_key_5": false, "description": "demo: sleeper", "finished": true, "model": "demo-model", "requestShape": "demo-request-shape", "spawnDepth": 1, "toolUseId": "toolu_test111"}}
+{"seq": 23, "dt_ms": 465010, "source": "hook", "op": "hook", "hook_line": 20}

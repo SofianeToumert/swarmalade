@@ -251,9 +251,14 @@ fn hyg_2_reason_is_a_closed_set_or_demo_text() {
             r#"{"reason": ["stop"]}"#,
             r#"{"reason": {"code": "stop"}}"#,
             r#"{"payload": "{\"reason\":\"user typed this\"}"}"#,
+            // A closed-set value is still free text on `PermissionDenied`.
+            r#"{"hook_event_name": "PermissionDenied", "reason": "clear"}"#,
         ],
         &[
             r#"{"hook_event_name": "Interrupt", "reason": "permission_denied"}"#,
+            // S4 (#11) `SessionEnd` reasons.
+            r#"{"hook_event_name": "SessionEnd", "reason": "clear"}"#,
+            r#"{"hook_event_name": "SessionEnd", "reason": "resume"}"#,
             r#"{"reason": "stop"}"#,
             r#"{"reason": "rewind"}"#,
             r#"{"reason": "other"}"#,
@@ -283,6 +288,45 @@ fn hyg_2_reason_is_a_closed_set_or_demo_text() {
         Syntax::Toml,
         &["reason = \"user typed this\"\n"],
         &["reason = \"other\"\n"],
+    );
+}
+
+#[test]
+fn hyg_2_registry_former_names_are_free_text() {
+    // Claude registry `formerNames` holds earlier provider names (privacy.md
+    // CLR-2); a registry fixture timeline nests the file under `doc`.
+    check_fields(
+        Syntax::Json,
+        &[
+            r#"{"formerNames": ["real words"]}"#,
+            r#"{"formerNames": ["demo: old", "real words"]}"#,
+            r#"{"seq": 1, "doc": {"name": "real", "formerNames": []}}"#,
+            r#"{"seq": 1, "doc": {"formerNames": ["real words"]}}"#,
+        ],
+        &[
+            r#"{"formerNames": ["demo: old"]}"#,
+            r#"{"formerNames": []}"#,
+            r#"{"seq": 1, "doc": {"name": "demo: x", "formerNames": ["demo: old"]}}"#,
+        ],
+    );
+}
+
+#[test]
+fn hyg_2_registry_tmux_and_waiting_for_are_free_text() {
+    // Claude registry `tmux` holds a user-chosen tmux session name and
+    // `waitingFor` holds unknown text (privacy.md CLR-3).
+    check_fields(
+        Syntax::Json,
+        &[
+            r#"{"tmux": "work:@1.%1"}"#,
+            r#"{"waitingFor": "approve rm -rf build"}"#,
+            r#"{"seq": 1, "doc": {"tmux": "work:@1.%1"}}"#,
+        ],
+        &[
+            r#"{"tmux": "demo:demo-session:@1.%1"}"#,
+            r#"{"waitingFor": "demo: approve"}"#,
+            r#"{"tmux": null, "waitingFor": ""}"#,
+        ],
     );
 }
 

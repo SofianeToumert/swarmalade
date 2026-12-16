@@ -1,0 +1,26 @@
+{
+  "pid": 43126,
+  "sessionId": "00000000-0000-4000-8000-00000000004e",
+  "cwd": "/home/dev/demo",
+  "startedAt": 1767690022976,
+  "procStart": "Tue Jan  6 09:00:22 2026",
+  "version": "2.1.348",
+  "peerProtocol": 1,
+  "peerFeatures": [
+    "notify_idle",
+    "reply_across_default_dirs",
+    "artifact_yield"
+  ],
+  "kind": "bg",
+  "entrypoint": "cli",
+  "pidDomain": "darwin",
+  "asksForConvertedSkills": null,
+  "name": "demo: session demo-leak-name",
+  "nameSince": 1767690023048,
+  "jobId": "0000d040",
+  "status": "idle",
+  "updatedAt": 1767690023370,
+  "statusUpdatedAt": 1767690023290,
+  "nameSource": "auto",
+  "demo_key": false
+}

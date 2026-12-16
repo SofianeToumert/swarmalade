@@ -15,6 +15,13 @@ const FREE_TEXT_FIELDS: &[&str] = &[
     "summary",
     "message",
     "name",
+    // Claude registry `formerNames` (privacy.md CLR-2): earlier provider
+    // names, an array, so walked as a payload container (S4, #11).
+    "former_names",
+    // Claude registry `tmux` (session, window and pane; the session name is
+    // user text) and `waitingFor` (CLR-3, dropped): S4, #11.
+    "tmux",
+    "waiting_for",
     "preview",
     "first_user_message",
     "prompt",
@@ -50,6 +57,11 @@ const CLOSED_SET_FIELDS: &[(&str, &[&str])] = &[(
         "rewind",
         "other",
         "prompt_input_exit",
+        // `SessionEnd` reasons first seen in S4 (#11): `/clear` (fixture
+        // `claude/registry/clear`) and an in-session `/resume`
+        // (`claude/registry/resume-in-session`).
+        "clear",
+        "resume",
     ],
 )];
 

@@ -1,0 +1,19 @@
+{"seq": 1, "dt_ms": 300, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 2, "dt_ms": 1400, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 3, "dt_ms": 4000, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 4, "dt_ms": 4090, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 5, "dt_ms": 4100, "source": "hook", "op": "hook", "hook_line": 5}
+{"seq": 6, "dt_ms": 4180, "source": "meta", "op": "create", "path": "projects/-home-dev-demo/00000000-0000-4000-8000-000000000053/subagents/agent-a000000000000d046.meta.json", "doc": {"agentType": "general-purpose", "demo_key": false, "demo_key_2": false, "demo_key_3": "demo-demo-key-3", "demo_key_4": false, "demo_key_5": false, "description": "demo: sleeper", "model": "demo-model", "requestShape": "demo-request-shape", "spawnDepth": 1, "toolUseId": "toolu_test114"}}
+{"seq": 7, "dt_ms": 5300, "source": "hook", "op": "hook", "hook_line": 6}
+{"seq": 8, "dt_ms": 37810, "source": "meta", "op": "replace", "path": "projects/-home-dev-demo/00000000-0000-4000-8000-000000000053/subagents/agent-a000000000000d046.meta.json", "doc": {"agentType": "general-purpose", "demo_key": false, "demo_key_2": false, "demo_key_3": "demo-demo-key-3", "demo_key_4": false, "demo_key_5": false, "description": "demo: sleeper", "model": "demo-model", "requestShape": "demo-request-shape", "spawnDepth": 1, "stoppedByUser": true, "toolUseId": "toolu_test114"}}
+{"seq": 9, "dt_ms": 38230, "source": "hook", "op": "hook", "hook_line": 7}
+{"seq": 10, "dt_ms": 40060, "source": "hook", "op": "hook", "hook_line": 8}
+{"seq": 11, "dt_ms": 53570, "source": "meta", "op": "replace", "path": "projects/-home-dev-demo/00000000-0000-4000-8000-000000000053/subagents/agent-a000000000000d046.meta.json", "doc": {"agentType": "general-purpose", "demo_key": false, "demo_key_2": false, "demo_key_3": "demo-demo-key-3", "demo_key_4": false, "demo_key_5": false, "description": "demo: sleeper", "model": "demo-model", "requestShape": "demo-request-shape", "revivedAt": 1767690053500, "spawnDepth": 1, "stoppedByUser": false, "toolUseId": "toolu_test114"}}
+{"seq": 12, "dt_ms": 53710, "source": "hook", "op": "hook", "hook_line": 9}
+{"seq": 13, "dt_ms": 53780, "source": "meta", "op": "replace", "path": "projects/-home-dev-demo/00000000-0000-4000-8000-000000000053/subagents/agent-a000000000000d046.meta.json", "doc": {"agentType": "general-purpose", "demo_key": false, "demo_key_2": false, "demo_key_3": "demo-demo-key-3", "demo_key_4": false, "demo_key_5": false, "description": "demo: sleeper", "model": "demo-model", "requestShape": "demo-request-shape", "revivedAt": 1767690053500, "spawnDepth": 1, "toolUseId": "toolu_test114"}}
+{"seq": 14, "dt_ms": 55420, "source": "hook", "op": "hook", "hook_line": 10}
+{"seq": 15, "dt_ms": 63680, "source": "hook", "op": "hook", "hook_line": 11}
+{"seq": 16, "dt_ms": 66600, "source": "hook", "op": "hook", "hook_line": 12}
+{"seq": 17, "dt_ms": 66940, "source": "hook", "op": "hook", "hook_line": 13}
+{"seq": 18, "dt_ms": 67010, "source": "meta", "op": "replace", "path": "projects/-home-dev-demo/00000000-0000-4000-8000-000000000053/subagents/agent-a000000000000d046.meta.json", "doc": {"agentType": "general-purpose", "demo_key": false, "demo_key_2": false, "demo_key_3": "demo-demo-key-3", "demo_key_4": false, "demo_key_5": false, "description": "demo: sleeper", "finished": true, "model": "demo-model", "requestShape": "demo-request-shape", "revivedAt": 1767690053500, "spawnDepth": 1, "toolUseId": "toolu_test114"}}
+{"seq": 19, "dt_ms": 69830, "source": "hook", "op": "hook", "hook_line": 14}
