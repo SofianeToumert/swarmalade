@@ -18,11 +18,14 @@ mod field_tests;
 mod fields;
 mod lex;
 mod policy;
+mod reason_tests;
 mod scan_tests;
 mod snap;
 mod support;
 mod toml;
+mod toml_script_tests;
 mod yaml;
+mod yaml_tests;
 
 use crate::fields::free_text_leaks;
 use crate::lex::{Syntax, is_word_byte};

@@ -7,7 +7,7 @@ use crate::lex::{
 };
 use crate::policy::{checked_key, closed_set_member, member_segments_leak, normalize_key};
 use crate::snap::ratatui_buffer_content;
-use crate::toml::{first_checked, toml_key_path, toml_table_leaks, toml_value_leaks};
+use crate::toml::{first_checked, toml_key_offsets, toml_table_leaks, toml_value_leaks};
 use crate::yaml::{
     debug_paren, plain_value_leaks, yaml_block_container_leaks, yaml_block_scalar, yaml_comment,
     yaml_plain_value, yaml_quote_opens,
@@ -165,7 +165,7 @@ impl Scanner<'_> {
             }
             after_key = false;
             if at_key && syn == Syntax::Toml && (is_key_byte(b[i]) || b"\"'".contains(&b[i])) {
-                let (segments, end) = toml_key_path(b, i);
+                let (segments, start, end) = toml_key_offsets(b, i);
                 if let Some((last, parents)) = segments.split_last()
                     && let Some(after) = separator(b, end, syn)
                 {
@@ -176,7 +176,7 @@ impl Scanner<'_> {
                         found.push(scope);
                     }
                     if let Some(key) = checked_key(last)
-                        && self.value_leaks(i, end, 0, &key, !flow.is_empty())
+                        && self.value_leaks(start, end, 0, &key, !flow.is_empty())
                     {
                         found.push(key);
                     }

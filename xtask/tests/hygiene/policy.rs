@@ -15,13 +15,6 @@ const FREE_TEXT_FIELDS: &[&str] = &[
     "summary",
     "message",
     "name",
-    // Claude registry `formerNames` (privacy.md CLR-2): earlier provider
-    // names, an array, so walked as a payload container (S4, #11).
-    "former_names",
-    // Claude registry `tmux` (session, window and pane; the session name is
-    // user text) and `waitingFor` (CLR-3, dropped): S4, #11.
-    "tmux",
-    "waiting_for",
     "preview",
     "first_user_message",
     "prompt",
@@ -42,13 +35,25 @@ const FREE_TEXT_FIELDS: &[&str] = &[
     "url",
     "output",
     "mcp_server",
+    // Claude registry `formerNames` (privacy.md CLR-2): earlier provider
+    // names, an array, so walked as a payload container.
+    "former_names",
+    // Claude registry `tmux` (session, window and pane; the session name is
+    // user text) and `waitingFor` (privacy.md CLR-3, dropped).
+    "tmux",
+    "waiting_for",
 ];
 
 /// Keys whose string value, outside a payload container, must be one of a
 /// closed set of provider codes or, like a free-text value, empty or `demo:`
-/// (HYG-2). Claude `reason`: the `Interrupt` set (privacy.md CLH-14) and the
-/// `SessionEnd` values the fixtures hold; `PermissionDenied` `reason` is free
-/// text (CLH-15). Inside a payload container the key is an ordinary leaf.
+/// (HYG-2). Each key has ONE set shared by every event: a value observed on
+/// any event passes on all events, whatever the sibling `hook_event_name`
+/// (`reason: resume` passes on `Interrupt`). The per-value comments only cite
+/// where each value was observed. Claude `reason`: the `Interrupt` set
+/// (privacy.md CLH-14) and the `SessionEnd` values the fixtures hold. The only
+/// per-event rule is the `PermissionDenied` tie (CLH-15, `events.rs`): there
+/// `reason` is free text and no closed value passes. Inside a payload
+/// container the key is an ordinary leaf.
 const CLOSED_SET_FIELDS: &[(&str, &[&str])] = &[(
     "reason",
     &[
@@ -57,9 +62,8 @@ const CLOSED_SET_FIELDS: &[(&str, &[&str])] = &[(
         "rewind",
         "other",
         "prompt_input_exit",
-        // `SessionEnd` reasons first seen in S4 (#11): `/clear` (fixture
-        // `claude/registry/clear`) and an in-session `/resume`
-        // (`claude/registry/resume-in-session`).
+        // Claude `SessionEnd`: `/clear` (fixture `claude/registry/clear`) and
+        // an in-session `/resume` (fixture `claude/registry/resume-in-session`).
         "clear",
         "resume",
     ],

@@ -654,11 +654,15 @@ records at the same `now` (ORD-4, ORD-5, ORD-7).
     `SubagentStop`. Repeating the row changes nothing.
   - (b) The same row for an agent not in the model creates no node, and
     after A is dropped it does not recreate A (RET-5).
-  - (c) A later row with a `revivedAt` newer than A's `Done` `state_since`,
-    `stoppedByUser: false` and no `finished` revives A under the same key
-    with empty facts (D43, DER-4); the next row, without `stoppedByUser`,
-    changes nothing more; a `SubagentStop` or a row with `finished: true`
-    ends A again.
+  - (c) At step 11, `revivedAt` is newer than A's `Done` `state_since`,
+    `stoppedByUser` is false and `finished` is absent. A revives as
+    `Unknown` under the same `NodeKey` with empty facts and `state_since`
+    set to the row's `ts` (D43, DER-4). At step 12, `SubagentStart`
+    moves A to `Idle` and resets `state_since` to the hook's `ts` (DER-2)
+    without a second revival. Step 13 removes `stoppedByUser` but keeps
+    the same `revivedAt`, leaving A and its `state_since` unchanged.
+    A subsequent `SubagentStop` or `finished: true` ends A again.
+    Repeating the end or replaying the same `revivedAt` changes nothing.
   - (d) A row with `stoppedByUser: true` and a newer `revivedAt` never
     revives A.
   - (e) Deliver the rows in reverse order: same result.

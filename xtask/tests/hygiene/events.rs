@@ -4,21 +4,30 @@ use crate::lex::{
     skip_encoded_ws, skip_gap, skip_wrappers, skip_ws, whitespace_len,
 };
 use crate::policy::normalize_key;
+use crate::toml::{toml_event_key, toml_key_with_strings};
 use crate::yaml::{
     debug_paren, yaml_block_scalar, yaml_comment, yaml_plain_value, yaml_quote_opens,
 };
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 struct Mapping {
+    direct: Event,
+    dotted: HashMap<Vec<String>, Event>,
+}
+
+#[derive(Default)]
+struct Event {
     denied: bool,
     reasons: Vec<usize>,
 }
 
 impl Mapping {
     fn finish(self, out: &mut HashSet<usize>) {
-        if self.denied {
-            out.extend(self.reasons);
+        for event in std::iter::once(self.direct).chain(self.dotted.into_values()) {
+            if event.denied {
+                out.extend(event.reasons);
+            }
         }
     }
 }
@@ -179,6 +188,25 @@ fn collect(b: &[u8], syn: Syntax, out: &mut HashSet<usize>) {
             i += 1;
             continue;
         };
+        // Dotted keys share an event only within the same table or flow
+        // mapping and with identical parent segments. Quoted dots are literal.
+        let mut parents = Vec::new();
+        let (key, start) = if syn == Syntax::Toml && b.get(skip_blanks(b, i)) == Some(&b'.') {
+            let (mut segments, last, end) =
+                toml_key_with_strings(b, start, |quote, body, offset| {
+                    // The first segment was already scanned above.
+                    if offset >= i && body.contains(&b'\\') {
+                        json_denials(body, offset, out);
+                    }
+                    toml_event_key(quote, body)
+                });
+            let Some(leaf) = segments.pop() else { continue };
+            parents = segments;
+            i = end;
+            (normalize_key(&leaf), last)
+        } else {
+            (normalize_key(&String::from_utf8_lossy(raw)), start)
+        };
         let Some(after) = key_separator(b, i, 0, syn) else {
             continue;
         };
@@ -190,7 +218,12 @@ fn collect(b: &[u8], syn: Syntax, out: &mut HashSet<usize>) {
         else {
             continue;
         };
-        match normalize_key(&String::from_utf8_lossy(raw)).as_str() {
+        let mapping = if parents.is_empty() {
+            &mut mapping.direct
+        } else {
+            mapping.dotted.entry(parents).or_default()
+        };
+        match key.as_str() {
             "reason" => mapping.reasons.push(start),
             "hook_event_name" => {
                 let raw = skip_gap(b, after, syn);

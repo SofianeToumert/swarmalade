@@ -6,29 +6,94 @@ use crate::policy::{checked_key, member_segments_leak, normalize_key};
 
 /// A TOML key path at `p` (`a.b`, `"a"."b"`): its raw segments and the index
 /// past it. An unclosed quoted segment ends the path before it.
-pub(crate) fn toml_key_path(b: &[u8], mut p: usize) -> (Vec<String>, usize) {
+pub(crate) fn toml_key_path(b: &[u8], p: usize) -> (Vec<String>, usize) {
+    let (segments, _, end) = toml_key_offsets(b, p);
+    (segments, end)
+}
+
+/// Also return the byte offset of the final segment for HYG-2 event matching.
+pub(crate) fn toml_key_offsets(b: &[u8], p: usize) -> (Vec<String>, usize, usize) {
+    toml_key_with_strings(b, p, |_, body, _| {
+        String::from_utf8_lossy(body).into_owned()
+    })
+}
+
+/// Keep the original body offsets available to scanners of quoted segments.
+pub(crate) fn toml_key_with_strings(
+    b: &[u8],
+    mut p: usize,
+    mut quoted: impl FnMut(u8, &[u8], usize) -> String,
+) -> (Vec<String>, usize, usize) {
+    let mut last = p;
     let mut segments = Vec::new();
     loop {
         p = skip_blanks(b, p);
         let (segment, end) = match read_string(b, p, 0, Syntax::Toml) {
             Some(s) if s.end == b.len() => break,
-            Some(s) => (&b[s.start..s.end], s.next),
+            Some(s) => (quoted(b[p], &b[s.start..s.end], s.start), s.next),
             None => {
                 let j = ident_end(b, p);
                 if j == p {
                     break;
                 }
-                (&b[p..j], j)
+                (String::from_utf8_lossy(&b[p..j]).into_owned(), j)
             }
         };
-        segments.push(String::from_utf8_lossy(segment).into_owned());
+        last = p;
+        segments.push(segment);
         p = skip_blanks(b, end);
         if b.get(p) != Some(&b'.') {
             break;
         }
         p += 1;
     }
-    (segments, p)
+    (segments, last, p)
+}
+
+/// Only basic strings interpret escapes. Keep malformed segments verbatim.
+pub(crate) fn toml_event_key(quote: u8, body: &[u8]) -> String {
+    let raw = String::from_utf8_lossy(body);
+    if quote == b'"'
+        && raw.contains('\\')
+        && let Some(key) = decode_basic_key(&raw)
+    {
+        return key;
+    }
+    raw.into_owned()
+}
+
+fn decode_basic_key(raw: &str) -> Option<String> {
+    let mut key = String::with_capacity(raw.len());
+    let mut chars = raw.chars();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            key.push(c);
+            continue;
+        }
+        key.push(match chars.next()? {
+            c @ ('"' | '\\') => c,
+            'b' => '\x08',
+            't' => '\t',
+            'n' => '\n',
+            'f' => '\x0c',
+            'r' => '\r',
+            'e' => '\x1b',
+            kind @ ('x' | 'u' | 'U') => {
+                let digits = match kind {
+                    'x' => 2,
+                    'u' => 4,
+                    _ => 8,
+                };
+                let mut code = 0;
+                for _ in 0..digits {
+                    code = code * 16 + chars.next()?.to_digit(16)?;
+                }
+                char::from_u32(code)?
+            }
+            _ => return None,
+        });
+    }
+    Some(key)
 }
 
 /// A TOML value at `v`, a leaf of a payload container under the key `leaf`:

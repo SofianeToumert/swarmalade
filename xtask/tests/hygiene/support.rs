@@ -131,3 +131,10 @@ pub(crate) fn check_fields(syn: Syntax, bad: &[&str], good: &[&str]) {
         );
     }
 }
+
+/// Asserts the exact keys `free_text_leaks` reports for each body.
+pub(crate) fn assert_leaks(syn: Syntax, bodies: &[&str], expected: &[&str]) {
+    for body in bodies {
+        assert_eq!(free_text_leaks(body, syn), expected, "{syn:?} {body:?}");
+    }
+}
