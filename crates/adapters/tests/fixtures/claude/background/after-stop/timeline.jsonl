@@ -1,0 +1,32 @@
+{"seq": 1, "dt_ms": 2087.172, "source": "tty", "op": "launched"}
+{"seq": 2, "dt_ms": 3475.716, "source": "tty", "op": "ready"}
+{"seq": 3, "dt_ms": 3530.446, "dt_end_ms": 3571.015, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 4, "dt_lo_ms": 3560.5, "dt_ms": 3649.805, "source": "registry", "op": "create", "path": "sessions/43215.json", "status": "idle"}
+{"seq": 5, "dt_lo_ms": 5395.773, "dt_ms": 5487.938, "source": "registry", "op": "modify", "path": "sessions/43215.json", "status": "waiting"}
+{"seq": 6, "dt_ms": 8447.026, "source": "tty", "op": "status"}
+{"seq": 7, "dt_lo_ms": 8532.357, "dt_ms": 8613.725, "source": "registry", "op": "modify", "path": "sessions/43215.json", "status": "idle"}
+{"seq": 8, "dt_ms": 9994.816, "source": "tty", "op": "prompt_sent"}
+{"seq": 9, "dt_lo_ms": 9972.074, "dt_ms": 10076.813, "source": "registry", "op": "modify", "path": "sessions/43215.json", "status": "busy"}
+{"seq": 10, "dt_ms": 10110.255, "dt_end_ms": 10161.534, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 11, "dt_lo_ms": 10812.064, "dt_ms": 10886.207, "source": "registry", "op": "modify", "path": "sessions/43215.json", "status": "busy"}
+{"seq": 12, "dt_ms": 13189.779, "dt_end_ms": 13257.676, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 13, "dt_lo_ms": 13261.664, "dt_ms": 13341.61, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000072/tasks/b0000001c.output"}
+{"seq": 14, "dt_ms": 13407.148, "dt_end_ms": 13470.641, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 15, "dt_lo_ms": 13330.695, "dt_ms": 13416.1, "source": "marker", "op": "create", "path": "mk/demo-1.start"}
+{"seq": 16, "dt_lo_ms": 13481.017, "dt_ms": 13481.04, "source": "process", "op": "alive", "label": "mk:1"}
+{"seq": 17, "dt_lo_ms": 13481.017, "dt_ms": 13481.046, "source": "process", "op": "sample", "alive": ["mk:1"]}
+{"seq": 18, "dt_ms": 14927.152, "dt_end_ms": 14975.67, "source": "hook", "op": "hook", "hook_line": 5}
+{"seq": 19, "dt_lo_ms": 14987.506, "dt_ms": 15073.013, "source": "registry", "op": "modify", "path": "sessions/43215.json", "status": "other5"}
+{"seq": 20, "dt_ms": 18019.623, "source": "tty", "op": "idle_after_turn"}
+{"seq": 21, "dt_lo_ms": 33325.823, "dt_ms": 33429.4, "source": "registry", "op": "modify", "path": "sessions/43215.json", "status": "busy"}
+{"seq": 22, "dt_lo_ms": 33325.823, "dt_ms": 33429.4, "source": "fs", "op": "modify", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000072/tasks/b0000001c.output"}
+{"seq": 23, "dt_lo_ms": 33325.823, "dt_ms": 33429.4, "source": "marker", "op": "create", "path": "mk/demo-1.end"}
+{"seq": 24, "dt_lo_ms": 33363.186, "dt_ms": 33432.045, "source": "process", "op": "gone", "label": "mk:1"}
+{"seq": 25, "dt_ms": 33526.779, "dt_end_ms": 33580.683, "source": "hook", "op": "hook", "hook_line": 6}
+{"seq": 26, "dt_ms": 35831.466, "dt_end_ms": 35888.195, "source": "hook", "op": "hook", "hook_line": 7}
+{"seq": 27, "dt_lo_ms": 35855.631, "dt_ms": 35948.81, "source": "registry", "op": "modify", "path": "sessions/43215.json", "status": "idle"}
+{"seq": 28, "dt_ms": 46059.991, "source": "tty", "op": "idle_after_notification"}
+{"seq": 29, "dt_lo_ms": 46444.397, "dt_ms": 46553.071, "source": "registry", "op": "delete", "path": "sessions/43215.json"}
+{"seq": 30, "dt_ms": 46615.658, "dt_end_ms": 46657.333, "source": "hook", "op": "hook", "hook_line": 8}
+{"seq": 31, "dt_ms": 47203.954, "source": "tty", "op": "killed"}
+{"seq": 32, "dt_ms": 50832.086, "source": "tty", "op": "finished"}

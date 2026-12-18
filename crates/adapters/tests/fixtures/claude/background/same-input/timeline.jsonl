@@ -1,0 +1,32 @@
+{"seq": 1, "dt_lo_ms": 74.287, "dt_ms": 137.597, "source": "registry", "op": "create", "path": "sessions/43202.json"}
+{"seq": 2, "dt_ms": 154.475, "dt_end_ms": 193.398, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 3, "dt_ms": 255.157, "dt_end_ms": 292.672, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 4, "dt_lo_ms": 193.452, "dt_ms": 257.988, "source": "registry", "op": "modify", "path": "sessions/43202.json", "status": "busy"}
+{"seq": 5, "dt_ms": 5718.208, "dt_end_ms": 5757.33, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 6, "dt_lo_ms": 5731.512, "dt_ms": 5792.52, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000065/tasks/b0000000a.output"}
+{"seq": 7, "dt_ms": 5833.283, "dt_end_ms": 5871.392, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 8, "dt_ms": 5957.8, "dt_end_ms": 5996.617, "source": "hook", "op": "hook", "hook_line": 5}
+{"seq": 9, "dt_lo_ms": 5962.994, "dt_ms": 6026.634, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000065/tasks/b0000000b.output"}
+{"seq": 10, "dt_ms": 6051.27, "dt_end_ms": 6088.275, "source": "hook", "op": "hook", "hook_line": 6}
+{"seq": 11, "dt_ms": 7228.386, "dt_end_ms": 7266.822, "source": "hook", "op": "hook", "hook_line": 7}
+{"seq": 12, "dt_lo_ms": 35781.337, "dt_ms": 35845.576, "source": "fs", "op": "modify", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000065/tasks/b0000000a.output"}
+{"seq": 13, "dt_ms": 35893.955, "dt_end_ms": 35931.792, "source": "hook", "op": "hook", "hook_line": 8}
+{"seq": 14, "dt_lo_ms": 36012.396, "dt_ms": 36072.433, "source": "fs", "op": "modify", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000065/tasks/b0000000b.output"}
+{"seq": 15, "dt_ms": 40635.85, "dt_end_ms": 40673.554, "source": "hook", "op": "hook", "hook_line": 9}
+{"seq": 16, "dt_ms": 40724.962, "dt_end_ms": 40764.884, "source": "hook", "op": "hook", "hook_line": 10}
+{"seq": 17, "dt_ms": 41704.493, "dt_end_ms": 41742.793, "source": "hook", "op": "hook", "hook_line": 11}
+{"seq": 18, "dt_lo_ms": 41721.339, "dt_ms": 41786.126, "source": "registry", "op": "delete", "path": "sessions/43202.json"}
+{"seq": 19, "dt_ms": 41794.676, "dt_end_ms": 41833.462, "source": "hook", "op": "hook", "hook_line": 12}
+{"seq": 20, "dt_lo_ms": 45998.13, "dt_ms": 46061.407, "source": "registry", "op": "create", "path": "sessions/43203.json"}
+{"seq": 21, "dt_ms": 46069.647, "dt_end_ms": 46107.611, "source": "hook", "op": "hook", "hook_line": 13}
+{"seq": 22, "dt_ms": 46174.788, "dt_end_ms": 46212.73, "source": "hook", "op": "hook", "hook_line": 14}
+{"seq": 23, "dt_lo_ms": 46115.075, "dt_ms": 46180.039, "source": "registry", "op": "modify", "path": "sessions/43203.json", "status": "busy"}
+{"seq": 24, "dt_ms": 48999.136, "dt_end_ms": 49038.493, "source": "hook", "op": "hook", "hook_line": 15}
+{"seq": 25, "dt_lo_ms": 48999.805, "dt_ms": 49070.587, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000066/tasks/b0000000c.output"}
+{"seq": 26, "dt_ms": 49106.162, "dt_end_ms": 49149.252, "source": "hook", "op": "hook", "hook_line": 16}
+{"seq": 27, "dt_ms": 50125.418, "dt_end_ms": 50163.068, "source": "hook", "op": "hook", "hook_line": 17}
+{"seq": 28, "dt_lo_ms": 79058.325, "dt_ms": 79122.552, "source": "fs", "op": "modify", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000066/tasks/b0000000c.output"}
+{"seq": 29, "dt_ms": 79127.124, "dt_end_ms": 79165.598, "source": "hook", "op": "hook", "hook_line": 18}
+{"seq": 30, "dt_ms": 81365.989, "dt_end_ms": 81404.164, "source": "hook", "op": "hook", "hook_line": 19}
+{"seq": 31, "dt_lo_ms": 81367.542, "dt_ms": 81434.135, "source": "registry", "op": "delete", "path": "sessions/43203.json"}
+{"seq": 32, "dt_ms": 81458.085, "dt_end_ms": 81496.724, "source": "hook", "op": "hook", "hook_line": 20}

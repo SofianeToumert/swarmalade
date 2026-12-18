@@ -1,0 +1,29 @@
+{"seq": 1, "dt_lo_ms": 75.97, "dt_ms": 135.177, "source": "registry", "op": "create", "path": "sessions/43201.json"}
+{"seq": 2, "dt_ms": 152.031, "dt_end_ms": 190.391, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 3, "dt_lo_ms": 190.958, "dt_ms": 250.229, "source": "registry", "op": "modify", "path": "sessions/43201.json", "status": "busy"}
+{"seq": 4, "dt_ms": 256.28, "dt_end_ms": 294.656, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 5, "dt_ms": 3103.311, "dt_end_ms": 3141.615, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 6, "dt_lo_ms": 3101.864, "dt_ms": 3164.434, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000064/tasks/a000000000000d04a.output"}
+{"seq": 7, "dt_ms": 3194.804, "dt_end_ms": 3233.32, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 8, "dt_ms": 3550.913, "dt_end_ms": 3588.582, "source": "hook", "op": "hook", "hook_line": 5}
+{"seq": 9, "dt_lo_ms": 3567.268, "dt_ms": 3629.75, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000064/tasks/a000000000000d04b.output"}
+{"seq": 10, "dt_ms": 3642.292, "dt_end_ms": 3681.294, "source": "hook", "op": "hook", "hook_line": 6}
+{"seq": 11, "dt_ms": 3642.765, "dt_end_ms": 3680.833, "source": "hook", "op": "hook", "hook_line": 7}
+{"seq": 12, "dt_ms": 4560.281, "dt_end_ms": 4597.608, "source": "hook", "op": "hook", "hook_line": 8}
+{"seq": 13, "dt_lo_ms": 4578.701, "dt_ms": 4646.645, "source": "fs", "op": "create", "path": "tasks/00000000-0000-4000-8000-000000000064", "dir": true}
+{"seq": 14, "dt_lo_ms": 4578.701, "dt_ms": 4646.645, "source": "fs", "op": "create", "path": "tasks/00000000-0000-4000-8000-000000000064/.lock"}
+{"seq": 15, "dt_lo_ms": 4578.701, "dt_ms": 4646.645, "source": "fs", "op": "create", "path": "tasks/00000000-0000-4000-8000-000000000064/1.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "1", "status": "pending", "subject": "demo: demo-leak-subject"}}
+{"seq": 16, "dt_ms": 4647.363, "dt_end_ms": 4684.052, "source": "hook", "op": "hook", "hook_line": 9}
+{"seq": 17, "dt_ms": 4732.189, "dt_end_ms": 4770.508, "source": "hook", "op": "hook", "hook_line": 10}
+{"seq": 18, "dt_ms": 6115.373, "dt_end_ms": 6152.632, "source": "hook", "op": "hook", "hook_line": 11}
+{"seq": 19, "dt_ms": 6201.459, "dt_end_ms": 6239.596, "source": "hook", "op": "hook", "hook_line": 12}
+{"seq": 20, "dt_ms": 6290.108, "dt_end_ms": 6328.384, "source": "hook", "op": "hook", "hook_line": 13}
+{"seq": 21, "dt_lo_ms": 6231.175, "dt_ms": 6291.08, "source": "fs", "op": "modify", "path": "tasks/00000000-0000-4000-8000-000000000064", "dir": true}
+{"seq": 22, "dt_lo_ms": 6231.175, "dt_ms": 6291.08, "source": "fs", "op": "replace", "path": "tasks/00000000-0000-4000-8000-000000000064/1.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "1", "status": "completed", "subject": "demo: demo-leak-subject"}}
+{"seq": 23, "dt_ms": 6388.218, "dt_end_ms": 6427.618, "source": "hook", "op": "hook", "hook_line": 14}
+{"seq": 24, "dt_ms": 7294.048, "dt_end_ms": 7330.466, "source": "hook", "op": "hook", "hook_line": 15}
+{"seq": 25, "dt_ms": 7390.562, "dt_end_ms": 7428.523, "source": "hook", "op": "hook", "hook_line": 16}
+{"seq": 26, "dt_ms": 7565.135, "dt_end_ms": 7602.995, "source": "hook", "op": "hook", "hook_line": 17}
+{"seq": 27, "dt_ms": 14201.832, "dt_end_ms": 14240.575, "source": "hook", "op": "hook", "hook_line": 18}
+{"seq": 28, "dt_lo_ms": 14213.602, "dt_ms": 14277.465, "source": "registry", "op": "delete", "path": "sessions/43201.json"}
+{"seq": 29, "dt_ms": 14292.326, "dt_end_ms": 14332.365, "source": "hook", "op": "hook", "hook_line": 19}

@@ -1,0 +1,117 @@
+{"seq": 1, "dt_ms": 1001.168, "source": "tty", "op": "launched"}
+{"seq": 2, "dt_lo_ms": 1066.938, "dt_ms": 1154.842, "source": "fs", "op": "create", "path": "tasks/session-00000000", "dir": true}
+{"seq": 3, "dt_lo_ms": 1066.938, "dt_ms": 1154.842, "source": "fs", "op": "create", "path": "teams/session-00000000", "dir": true}
+{"seq": 4, "dt_lo_ms": 1066.938, "dt_ms": 1154.842, "source": "fs", "op": "create", "path": "teams/session-00000000/config.json"}
+{"seq": 5, "dt_lo_ms": 1140.828, "dt_ms": 1235.892, "source": "registry", "op": "create", "path": "sessions/43221.json", "status": "idle"}
+{"seq": 6, "dt_ms": 1247.793, "dt_end_ms": 1285.95, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 7, "dt_ms": 1332.772, "source": "tty", "op": "ready"}
+{"seq": 8, "dt_ms": 3267.193, "source": "tty", "op": "prompt_sent"}
+{"seq": 9, "dt_lo_ms": 3225.769, "dt_ms": 3307.186, "source": "registry", "op": "modify", "path": "sessions/43221.json", "status": "busy"}
+{"seq": 10, "dt_ms": 3330.382, "dt_end_ms": 3367.589, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 11, "dt_lo_ms": 5300.708, "dt_ms": 5384.575, "source": "registry", "op": "modify", "path": "sessions/43221.json", "status": "busy"}
+{"seq": 12, "dt_ms": 7134.074, "dt_end_ms": 7171.048, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 13, "dt_ms": 7229.802, "dt_end_ms": 7268.744, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 14, "dt_ms": 7230.353, "dt_end_ms": 7268.365, "source": "hook", "op": "hook", "hook_line": 5}
+{"seq": 15, "dt_lo_ms": 7153.879, "dt_ms": 7239.455, "source": "fs", "op": "modify", "path": "teams/session-00000000", "dir": true}
+{"seq": 16, "dt_lo_ms": 7153.879, "dt_ms": 7239.455, "source": "fs", "op": "modify", "path": "teams/session-00000000/config.json"}
+{"seq": 17, "dt_lo_ms": 7153.879, "dt_ms": 7239.455, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-000000000078/tasks/ademo-worker-00000000000e0002.output"}
+{"seq": 18, "dt_ms": 8681.959, "dt_end_ms": 8721.432, "source": "hook", "op": "hook", "hook_line": 6}
+{"seq": 19, "dt_ms": 9394.075, "dt_end_ms": 9432.743, "source": "hook", "op": "hook", "hook_line": 7}
+{"seq": 20, "dt_ms": 9481.173, "dt_end_ms": 9519.235, "source": "hook", "op": "hook", "hook_line": 8}
+{"seq": 21, "dt_lo_ms": 9404.349, "dt_ms": 9492.919, "source": "fs", "op": "modify", "path": "tasks/session-00000000", "dir": true}
+{"seq": 22, "dt_lo_ms": 9404.349, "dt_ms": 9492.919, "source": "fs", "op": "create", "path": "tasks/session-00000000/.lock"}
+{"seq": 23, "dt_lo_ms": 9404.349, "dt_ms": 9492.919, "source": "fs", "op": "create", "path": "tasks/session-00000000/1.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "1", "status": "pending", "subject": "demo: demo-leak-subject"}}
+{"seq": 24, "dt_ms": 9569.138, "dt_end_ms": 9606.48, "source": "hook", "op": "hook", "hook_line": 9}
+{"seq": 25, "dt_ms": 9842.804, "dt_end_ms": 9880.857, "source": "hook", "op": "hook", "hook_line": 10}
+{"seq": 26, "dt_lo_ms": 9831.988, "dt_ms": 9925.851, "source": "fs", "op": "modify", "path": "tasks/session-00000000", "dir": true}
+{"seq": 27, "dt_lo_ms": 9831.988, "dt_ms": 9925.851, "source": "fs", "op": "create", "path": "tasks/session-00000000/2.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "2", "status": "pending", "subject": "demo: demo-leak-subject"}}
+{"seq": 28, "dt_ms": 9930.274, "dt_end_ms": 9966.244, "source": "hook", "op": "hook", "hook_line": 11}
+{"seq": 29, "dt_ms": 10013.239, "dt_end_ms": 10050.11, "source": "hook", "op": "hook", "hook_line": 12}
+{"seq": 30, "dt_ms": 12031.056, "source": "tty", "op": "idle_after_turn"}
+{"seq": 31, "dt_ms": 12166.231, "dt_end_ms": 12211.554, "source": "hook", "op": "hook", "hook_line": 13}
+{"seq": 32, "dt_ms": 12285.879, "dt_end_ms": 12326.572, "source": "hook", "op": "hook", "hook_line": 14}
+{"seq": 33, "dt_ms": 12388.874, "dt_end_ms": 12429.507, "source": "hook", "op": "hook", "hook_line": 15}
+{"seq": 34, "dt_lo_ms": 12289.217, "dt_ms": 12394.472, "source": "fs", "op": "modify", "path": "tasks/session-00000000", "dir": true}
+{"seq": 35, "dt_lo_ms": 12289.217, "dt_ms": 12394.472, "source": "fs", "op": "replace", "path": "tasks/session-00000000/1.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "1", "status": "completed", "subject": "demo: demo-leak-subject"}}
+{"seq": 36, "dt_ms": 15023.87, "dt_end_ms": 15062.278, "source": "hook", "op": "hook", "hook_line": 16}
+{"seq": 37, "dt_lo_ms": 15022.047, "dt_ms": 15109.39, "source": "fs", "op": "modify", "path": "teams/session-00000000", "dir": true}
+{"seq": 38, "dt_lo_ms": 15022.047, "dt_ms": 15109.39, "source": "fs", "op": "create", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 39, "dt_lo_ms": 15022.047, "dt_ms": 15109.39, "source": "fs", "op": "create", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 40, "dt_ms": 15117.44, "dt_end_ms": 15155.57, "source": "hook", "op": "hook", "hook_line": 17}
+{"seq": 41, "dt_lo_ms": 15170.576, "dt_ms": 15261.077, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 42, "dt_lo_ms": 15170.576, "dt_ms": 15261.077, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 43, "dt_ms": 17266.896, "dt_end_ms": 17306.185, "source": "hook", "op": "hook", "hook_line": 18}
+{"seq": 44, "dt_ms": 17283.806, "dt_end_ms": 17323.968, "source": "hook", "op": "hook", "hook_line": 19}
+{"seq": 45, "dt_ms": 17359.323, "dt_end_ms": 17400.07, "source": "hook", "op": "hook", "hook_line": 20}
+{"seq": 46, "dt_ms": 17387.782, "dt_end_ms": 17427.315, "source": "hook", "op": "hook", "hook_line": 21}
+{"seq": 47, "dt_ms": 17481.471, "dt_end_ms": 17520.338, "source": "hook", "op": "hook", "hook_line": 22}
+{"seq": 48, "dt_lo_ms": 17390.012, "dt_ms": 17490.628, "source": "fs", "op": "modify", "path": "tasks/session-00000000", "dir": true}
+{"seq": 49, "dt_lo_ms": 17390.012, "dt_ms": 17490.628, "source": "fs", "op": "replace", "path": "tasks/session-00000000/2.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "2", "status": "completed", "subject": "demo: demo-leak-subject"}}
+{"seq": 50, "dt_lo_ms": 17390.012, "dt_ms": 17490.628, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 51, "dt_lo_ms": 17390.012, "dt_ms": 17490.628, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 52, "dt_ms": 18225.379, "dt_end_ms": 18263.471, "source": "hook", "op": "hook", "hook_line": 23}
+{"seq": 53, "dt_lo_ms": 18197.09, "dt_ms": 18284.235, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 54, "dt_lo_ms": 18197.09, "dt_ms": 18284.235, "source": "fs", "op": "create", "path": "teams/session-00000000/inboxes/demo-x3.json"}
+{"seq": 55, "dt_lo_ms": 18197.09, "dt_ms": 18284.235, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 56, "dt_ms": 18318.82, "dt_end_ms": 18357.443, "source": "hook", "op": "hook", "hook_line": 24}
+{"seq": 57, "dt_ms": 18475.183, "dt_end_ms": 18513.552, "source": "hook", "op": "hook", "hook_line": 25}
+{"seq": 58, "dt_lo_ms": 18408.982, "dt_ms": 18504.667, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 59, "dt_lo_ms": 18408.982, "dt_ms": 18504.667, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x3.json"}
+{"seq": 60, "dt_ms": 20536.409, "dt_end_ms": 20575.552, "source": "hook", "op": "hook", "hook_line": 26}
+{"seq": 61, "dt_ms": 20584.649, "dt_end_ms": 20624.893, "source": "hook", "op": "hook", "hook_line": 27}
+{"seq": 62, "dt_lo_ms": 20539.218, "dt_ms": 20628.837, "source": "fs", "op": "modify", "path": "tasks/session-00000000", "dir": true}
+{"seq": 63, "dt_lo_ms": 20539.218, "dt_ms": 20628.837, "source": "fs", "op": "create", "path": "tasks/session-00000000/3.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "3", "status": "pending", "subject": "demo: demo-leak-subject"}}
+{"seq": 64, "dt_ms": 20629.222, "dt_end_ms": 20669.151, "source": "hook", "op": "hook", "hook_line": 28}
+{"seq": 65, "dt_ms": 20719.802, "dt_end_ms": 20758.811, "source": "hook", "op": "hook", "hook_line": 29}
+{"seq": 66, "dt_ms": 22672.23, "dt_end_ms": 22709.77, "source": "hook", "op": "hook", "hook_line": 30}
+{"seq": 67, "dt_ms": 22762.684, "dt_end_ms": 22801.086, "source": "hook", "op": "hook", "hook_line": 31}
+{"seq": 68, "dt_ms": 22765.796, "dt_end_ms": 22803.722, "source": "hook", "op": "hook", "hook_line": 32}
+{"seq": 69, "dt_lo_ms": 22756.427, "dt_ms": 22839.081, "source": "fs", "op": "modify", "path": "tasks/session-00000000", "dir": true}
+{"seq": 70, "dt_lo_ms": 22756.427, "dt_ms": 22839.081, "source": "fs", "op": "replace", "path": "tasks/session-00000000/3.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "3", "owner": "demo: owner demo-worker", "status": "in_progress", "subject": "demo: demo-leak-subject"}}
+{"seq": 71, "dt_lo_ms": 22756.427, "dt_ms": 22839.081, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 72, "dt_lo_ms": 22756.427, "dt_ms": 22839.081, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x3.json"}
+{"seq": 73, "dt_ms": 22859.163, "dt_end_ms": 22896.156, "source": "hook", "op": "hook", "hook_line": 33}
+{"seq": 74, "dt_ms": 25340.531, "dt_end_ms": 25377.902, "source": "hook", "op": "hook", "hook_line": 34}
+{"seq": 75, "dt_ms": 25715.883, "dt_end_ms": 25753.038, "source": "hook", "op": "hook", "hook_line": 35}
+{"seq": 76, "dt_ms": 25802.836, "dt_end_ms": 25840.17, "source": "hook", "op": "hook", "hook_line": 36}
+{"seq": 77, "dt_lo_ms": 25725.125, "dt_ms": 25828.029, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 78, "dt_lo_ms": 25725.125, "dt_ms": 25828.029, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 79, "dt_lo_ms": 26167.335, "dt_ms": 26264.177, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 80, "dt_lo_ms": 26167.335, "dt_ms": 26264.177, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 81, "dt_ms": 27918.145, "dt_end_ms": 27955.481, "source": "hook", "op": "hook", "hook_line": 37}
+{"seq": 82, "dt_ms": 28006.03, "dt_end_ms": 28044.791, "source": "hook", "op": "hook", "hook_line": 38}
+{"seq": 83, "dt_ms": 28053.726, "dt_end_ms": 28091.926, "source": "hook", "op": "hook", "hook_line": 39}
+{"seq": 84, "dt_ms": 28141.549, "dt_end_ms": 28179.705, "source": "hook", "op": "hook", "hook_line": 40}
+{"seq": 85, "dt_ms": 28228.022, "dt_end_ms": 28266.26, "source": "hook", "op": "hook", "hook_line": 41}
+{"seq": 86, "dt_ms": 28325.286, "dt_end_ms": 28362.618, "source": "hook", "op": "hook", "hook_line": 42}
+{"seq": 87, "dt_lo_ms": 28244.156, "dt_ms": 28339.258, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 88, "dt_lo_ms": 28244.156, "dt_ms": 28339.258, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x3.json"}
+{"seq": 89, "dt_lo_ms": 28244.156, "dt_ms": 28339.258, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 90, "dt_lo_ms": 29168.722, "dt_ms": 29252.561, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 91, "dt_lo_ms": 29168.722, "dt_ms": 29252.561, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 92, "dt_ms": 29303.844, "dt_end_ms": 29341.468, "source": "hook", "op": "hook", "hook_line": 43}
+{"seq": 93, "dt_ms": 30614.637, "dt_end_ms": 30652.044, "source": "hook", "op": "hook", "hook_line": 44}
+{"seq": 94, "dt_ms": 30815.482, "dt_end_ms": 30852.265, "source": "hook", "op": "hook", "hook_line": 45}
+{"seq": 95, "dt_ms": 30901.147, "dt_end_ms": 30937.766, "source": "hook", "op": "hook", "hook_line": 46}
+{"seq": 96, "dt_ms": 30984.596, "dt_end_ms": 31021.117, "source": "hook", "op": "hook", "hook_line": 47}
+{"seq": 97, "dt_lo_ms": 30996.325, "dt_ms": 31084.289, "source": "registry", "op": "modify", "path": "sessions/43221.json", "status": "idle"}
+{"seq": 98, "dt_lo_ms": 30996.325, "dt_ms": 31084.289, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 99, "dt_lo_ms": 30996.325, "dt_ms": 31084.289, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 100, "dt_lo_ms": 31204.47, "dt_ms": 31296.514, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 101, "dt_lo_ms": 31204.47, "dt_ms": 31296.514, "source": "fs", "op": "create", "path": "teams/session-00000000/inboxes/demo-x2.json.lock", "dir": true}
+{"seq": 102, "dt_lo_ms": 31282.196, "dt_ms": 31367.957, "source": "registry", "op": "modify", "path": "sessions/43221.json", "status": "busy"}
+{"seq": 103, "dt_lo_ms": 31282.196, "dt_ms": 31367.957, "source": "fs", "op": "modify", "path": "teams/session-00000000/inboxes", "dir": true}
+{"seq": 104, "dt_lo_ms": 31282.196, "dt_ms": 31367.957, "source": "fs", "op": "replace", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 105, "dt_lo_ms": 31282.196, "dt_ms": 31367.957, "source": "fs", "op": "delete", "path": "teams/session-00000000/inboxes/demo-x2.json.lock"}
+{"seq": 106, "dt_ms": 32576.384, "dt_end_ms": 32630.485, "source": "hook", "op": "hook", "hook_line": 48}
+{"seq": 107, "dt_lo_ms": 32622.244, "dt_ms": 32712.146, "source": "registry", "op": "modify", "path": "sessions/43221.json", "status": "idle"}
+{"seq": 108, "dt_ms": 35979.189, "source": "tty", "op": "idle_after_team"}
+{"seq": 109, "dt_ms": 36508.507, "dt_end_ms": 36549.685, "source": "hook", "op": "hook", "hook_line": 49}
+{"seq": 110, "dt_lo_ms": 36421.685, "dt_ms": 36527.012, "source": "registry", "op": "delete", "path": "sessions/43221.json"}
+{"seq": 111, "dt_lo_ms": 36421.685, "dt_ms": 36527.012, "source": "fs", "op": "delete", "path": "teams/session-00000000"}
+{"seq": 112, "dt_lo_ms": 36421.685, "dt_ms": 36527.012, "source": "fs", "op": "delete", "path": "teams/session-00000000/config.json"}
+{"seq": 113, "dt_lo_ms": 36421.685, "dt_ms": 36527.012, "source": "fs", "op": "delete", "path": "teams/session-00000000/inboxes"}
+{"seq": 114, "dt_lo_ms": 36421.685, "dt_ms": 36527.012, "source": "fs", "op": "delete", "path": "teams/session-00000000/inboxes/demo-x3.json"}
+{"seq": 115, "dt_lo_ms": 36421.685, "dt_ms": 36527.012, "source": "fs", "op": "delete", "path": "teams/session-00000000/inboxes/demo-x2.json"}
+{"seq": 116, "dt_ms": 37099.255, "source": "tty", "op": "killed"}
+{"seq": 117, "dt_ms": 40515.909, "source": "tty", "op": "finished"}

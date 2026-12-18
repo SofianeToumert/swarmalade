@@ -1,15 +1,10 @@
 //! HYG-3: internal consistency of the synthetic S5 ordering traces.
 
-use serde_json::Value;
-use std::{collections::BTreeMap, fs, ops::Range};
+mod common;
 
-fn rows(case: &str, file: &str) -> Vec<Value> {
-    fs::read_to_string(format!("tests/fixtures/{case}/{file}.jsonl"))
-        .unwrap()
-        .lines()
-        .map(|line| serde_json::from_str(line).unwrap())
-        .collect()
-}
+use common::rows;
+use serde_json::Value;
+use std::{collections::BTreeMap, ops::Range};
 
 fn sync_hook(steps: &[Value], line: usize) -> Range<u64> {
     let time = |op: &str| {

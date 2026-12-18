@@ -1,0 +1,63 @@
+{"seq": 1, "dt_lo_ms": 100.87, "dt_ms": 189.993, "source": "fs", "op": "create", "path": "jobs/demo-job-0001", "dir": true}
+{"seq": 2, "dt_lo_ms": 100.87, "dt_ms": 189.993, "source": "fs", "op": "create", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 3, "dt_lo_ms": 100.87, "dt_ms": 189.993, "source": "fs", "op": "create", "path": "jobs/demo-job-0001/demo-x4", "dir": true}
+{"seq": 4, "dt_lo_ms": 191.09, "dt_ms": 191.1, "source": "process", "op": "alive", "label": "mk:1"}
+{"seq": 5, "dt_lo_ms": 246.62, "dt_ms": 327.835, "source": "fs", "op": "replace", "path": "daemon/roster.json"}
+{"seq": 6, "dt_lo_ms": 311.432, "dt_ms": 400.144, "source": "fs", "op": "create", "path": "daemon/auth/demo-x5.tokens.json"}
+{"seq": 7, "dt_lo_ms": 311.432, "dt_ms": 400.144, "source": "fs", "op": "modify", "path": "daemon/dispatch", "dir": true}
+{"seq": 8, "dt_lo_ms": 382.237, "dt_ms": 477.824, "source": "fs", "op": "create", "path": "daemon/auth/demo-x6.tokens.json"}
+{"seq": 9, "dt_lo_ms": 382.237, "dt_ms": 477.824, "source": "fs", "op": "replace", "path": "daemon/roster.json"}
+{"seq": 10, "dt_lo_ms": 534.033, "dt_ms": 627.384, "source": "fs", "op": "delete", "path": "daemon/auth/demo-x5.tokens.json"}
+{"seq": 11, "dt_lo_ms": 534.033, "dt_ms": 627.384, "source": "fs", "op": "delete", "path": "daemon/auth/demo-x6.tokens.json"}
+{"seq": 12, "dt_lo_ms": 534.033, "dt_ms": 627.384, "source": "fs", "op": "replace", "path": "daemon/roster.json"}
+{"seq": 13, "dt_lo_ms": 612.358, "dt_ms": 700.013, "source": "fs", "op": "replace", "path": "daemon/roster.json"}
+{"seq": 14, "dt_ms": 781.949, "dt_end_ms": 825.08, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 15, "dt_lo_ms": 683.657, "dt_ms": 785.291, "source": "fs", "op": "replace", "path": "daemon/roster.json"}
+{"seq": 16, "dt_lo_ms": 683.657, "dt_ms": 785.291, "source": "registry", "op": "create", "path": "sessions/43223.json", "status": "busy"}
+{"seq": 17, "dt_ms": 885.648, "dt_end_ms": 927.51, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 18, "dt_ms": 3874.045, "dt_end_ms": 3919.833, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 19, "dt_lo_ms": 3908.133, "dt_ms": 3995.526, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001", "dir": true}
+{"seq": 20, "dt_lo_ms": 3908.133, "dt_ms": 3995.526, "source": "fs", "op": "replace", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 21, "dt_lo_ms": 3908.133, "dt_ms": 3995.526, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-00000000007a/tasks/b00000024.output"}
+{"seq": 22, "dt_lo_ms": 3908.133, "dt_ms": 3995.526, "source": "marker", "op": "create", "path": "mk/demo-1.start"}
+{"seq": 23, "dt_ms": 4011.031, "dt_end_ms": 4055.291, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 24, "dt_lo_ms": 4063.648, "dt_ms": 4063.666, "source": "process", "op": "sample", "alive": ["mk:1"]}
+{"seq": 25, "dt_ms": 4318.917, "dt_end_ms": 4363.408, "source": "hook", "op": "hook", "hook_line": 5}
+{"seq": 26, "dt_lo_ms": 4263.672, "dt_ms": 4348.608, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001", "dir": true}
+{"seq": 27, "dt_lo_ms": 4263.672, "dt_ms": 4348.608, "source": "fs", "op": "replace", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 28, "dt_lo_ms": 4263.672, "dt_ms": 4348.608, "source": "fs", "op": "create", "path": "jobs/demo-job-0001/demo-x7.jsonl"}
+{"seq": 29, "dt_lo_ms": 4263.672, "dt_ms": 4348.608, "source": "registry", "op": "modify", "path": "sessions/43223.json", "status": "busy"}
+{"seq": 30, "dt_ms": 4420.988, "dt_end_ms": 4464.358, "source": "hook", "op": "hook", "hook_line": 6}
+{"seq": 31, "dt_lo_ms": 4333.254, "dt_ms": 4422.036, "source": "fs", "op": "create", "path": "tasks/00000000-0000-4000-8000-00000000007a", "dir": true}
+{"seq": 32, "dt_lo_ms": 4333.254, "dt_ms": 4422.036, "source": "fs", "op": "create", "path": "tasks/00000000-0000-4000-8000-00000000007a/.lock"}
+{"seq": 33, "dt_lo_ms": 4333.254, "dt_ms": 4422.036, "source": "fs", "op": "create", "path": "tasks/00000000-0000-4000-8000-00000000007a/1.json", "doc": {"blockedBy": [], "blocks": [], "description": "demo: x", "id": "1", "status": "pending", "subject": "demo: demo-leak-subject"}}
+{"seq": 34, "dt_lo_ms": 4404.923, "dt_ms": 4500.637, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001", "dir": true}
+{"seq": 35, "dt_lo_ms": 4404.923, "dt_ms": 4500.637, "source": "fs", "op": "replace", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 36, "dt_ms": 4521.175, "dt_end_ms": 4563.925, "source": "hook", "op": "hook", "hook_line": 7}
+{"seq": 37, "dt_lo_ms": 8007.468, "dt_ms": 8142.697, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001", "dir": true}
+{"seq": 38, "dt_lo_ms": 8007.468, "dt_ms": 8142.697, "source": "fs", "op": "replace", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 39, "dt_lo_ms": 8007.468, "dt_ms": 8142.697, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001/demo-x7.jsonl"}
+{"seq": 40, "dt_ms": 8153.365, "dt_end_ms": 8228.844, "source": "hook", "op": "hook", "hook_line": 8}
+{"seq": 41, "dt_lo_ms": 8198.732, "dt_ms": 8352.49, "source": "registry", "op": "modify", "path": "sessions/43223.json", "status": "other5"}
+{"seq": 42, "dt_lo_ms": 23805.511, "dt_ms": 23993.667, "source": "marker", "op": "create", "path": "mk/demo-1.end"}
+{"seq": 43, "dt_ms": 24086.714, "dt_end_ms": 24162.688, "source": "hook", "op": "hook", "hook_line": 9}
+{"seq": 44, "dt_lo_ms": 23955.29, "dt_ms": 24096.784, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001", "dir": true}
+{"seq": 45, "dt_lo_ms": 23955.29, "dt_ms": 24096.784, "source": "fs", "op": "replace", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 46, "dt_lo_ms": 23955.29, "dt_ms": 24096.784, "source": "registry", "op": "modify", "path": "sessions/43223.json", "status": "busy"}
+{"seq": 47, "dt_lo_ms": 23955.29, "dt_ms": 24096.784, "source": "fs", "op": "modify", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-00000000007a/tasks/b00000024.output"}
+{"seq": 48, "dt_lo_ms": 24150.255, "dt_ms": 24261.12, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001", "dir": true}
+{"seq": 49, "dt_lo_ms": 24150.255, "dt_ms": 24261.12, "source": "fs", "op": "replace", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 50, "dt_lo_ms": 30873.594, "dt_ms": 30959.998, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001", "dir": true}
+{"seq": 51, "dt_lo_ms": 30873.594, "dt_ms": 30959.998, "source": "fs", "op": "replace", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 52, "dt_lo_ms": 30873.594, "dt_ms": 30959.998, "source": "fs", "op": "modify", "path": "jobs/demo-job-0001/demo-x7.jsonl"}
+{"seq": 53, "dt_ms": 30964.403, "dt_end_ms": 31004.567, "source": "hook", "op": "hook", "hook_line": 10}
+{"seq": 54, "dt_lo_ms": 30941.395, "dt_ms": 31038.526, "source": "registry", "op": "modify", "path": "sessions/43223.json", "status": "idle"}
+{"seq": 55, "dt_ms": 37054.442, "dt_end_ms": 37157.043, "source": "hook", "op": "hook", "hook_line": 11}
+{"seq": 56, "dt_lo_ms": 36971.332, "dt_ms": 37077.275, "source": "fs", "op": "replace", "path": "daemon/roster.json"}
+{"seq": 57, "dt_lo_ms": 36971.332, "dt_ms": 37077.275, "source": "registry", "op": "delete", "path": "sessions/43223.json"}
+{"seq": 58, "dt_lo_ms": 37277.543, "dt_ms": 37406.124, "source": "fs", "op": "replace", "path": "daemon/roster.json"}
+{"seq": 59, "dt_lo_ms": 37460.1, "dt_ms": 37553.93, "source": "fs", "op": "replace", "path": "daemon/roster.json"}
+{"seq": 60, "dt_lo_ms": 37536.654, "dt_ms": 37634.029, "source": "fs", "op": "delete", "path": "jobs/demo-job-0001"}
+{"seq": 61, "dt_lo_ms": 37536.654, "dt_ms": 37634.029, "source": "fs", "op": "delete", "path": "jobs/demo-job-0001/state.json"}
+{"seq": 62, "dt_lo_ms": 37536.654, "dt_ms": 37634.029, "source": "fs", "op": "delete", "path": "jobs/demo-job-0001/demo-x7.jsonl"}
+{"seq": 63, "dt_lo_ms": 37536.654, "dt_ms": 37634.029, "source": "fs", "op": "delete", "path": "jobs/demo-job-0001/demo-x4"}

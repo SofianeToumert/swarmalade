@@ -1,0 +1,19 @@
+{"seq": 1, "dt_ms": 158.87, "dt_end_ms": 196.873, "source": "hook", "op": "hook", "hook_line": 1}
+{"seq": 2, "dt_lo_ms": 93.971, "dt_ms": 164.344, "source": "registry", "op": "create", "path": "sessions/43210.json"}
+{"seq": 3, "dt_lo_ms": 156.307, "dt_ms": 227.239, "source": "registry", "op": "modify", "path": "sessions/43210.json", "status": "busy"}
+{"seq": 4, "dt_ms": 263.045, "dt_end_ms": 302.413, "source": "hook", "op": "hook", "hook_line": 2}
+{"seq": 5, "dt_ms": 2232.797, "dt_end_ms": 2270.86, "source": "hook", "op": "hook", "hook_line": 3}
+{"seq": 6, "dt_lo_ms": 2230.511, "dt_ms": 2311.471, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-00000000006d/tasks/b00000016.output"}
+{"seq": 7, "dt_ms": 2344.965, "dt_end_ms": 2383.114, "source": "hook", "op": "hook", "hook_line": 4}
+{"seq": 8, "dt_lo_ms": 2442.914, "dt_ms": 2442.939, "source": "process", "op": "sample", "alive": ["w3prod"]}
+{"seq": 9, "dt_ms": 3933.553, "dt_end_ms": 3972.009, "source": "hook", "op": "hook", "hook_line": 5}
+{"seq": 10, "dt_ms": 4027.552, "dt_end_ms": 4065.448, "source": "hook", "op": "hook", "hook_line": 6}
+{"seq": 11, "dt_ms": 5799.438, "dt_end_ms": 5837.89, "source": "hook", "op": "hook", "hook_line": 7}
+{"seq": 12, "dt_lo_ms": 7251.978, "dt_ms": 7323.027, "source": "fs", "op": "modify", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-00000000006d/tasks/b00000016.output"}
+{"seq": 13, "dt_ms": 7409.552, "dt_end_ms": 7449.037, "source": "hook", "op": "hook", "hook_line": 8}
+{"seq": 14, "dt_lo_ms": 8000.976, "dt_ms": 8070.923, "source": "fs", "op": "create", "path": "tmp/claude-1000/-home-dev-demo/00000000-0000-4000-8000-00000000006d/tasks/b00000017.output"}
+{"seq": 15, "dt_ms": 8478.609, "dt_end_ms": 8517.062, "source": "hook", "op": "hook", "hook_line": 9}
+{"seq": 16, "dt_ms": 8569.501, "dt_end_ms": 8608.013, "source": "hook", "op": "hook", "hook_line": 10}
+{"seq": 17, "dt_ms": 9796.025, "dt_end_ms": 9834.062, "source": "hook", "op": "hook", "hook_line": 11}
+{"seq": 18, "dt_ms": 9888.263, "dt_end_ms": 9926.523, "source": "hook", "op": "hook", "hook_line": 12}
+{"seq": 19, "dt_lo_ms": 9818.756, "dt_ms": 9895.72, "source": "registry", "op": "delete", "path": "sessions/43210.json"}
