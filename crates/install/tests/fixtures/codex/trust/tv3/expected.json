@@ -1,0 +1,10 @@
+{
+  "canonical_json": "{\"event_name\":\"session_start\",\"hooks\":[{\"async\":false,\"command\":\"demo: swarmalade hook SessionStart\",\"timeout\":30,\"type\":\"command\"}]}",
+  "digest": "sha256:41cfebefdf6519b8c7ada59356941bd18f6b362b9a64029b4e157bd4baea2fb0",
+  "digest_provenance": "observed",
+  "event": "SessionStart",
+  "group_index": 0,
+  "handler_index": 0,
+  "key": "/home/dev/.codex/config.toml:session_start:0:0",
+  "key_provenance": "synthetic"
+}

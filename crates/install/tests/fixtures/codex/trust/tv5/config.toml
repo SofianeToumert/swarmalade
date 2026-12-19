@@ -1,0 +1,15 @@
+# Synthetic DR-TRUST vector tv5 (spike S7, issue 14): swarmalade's handler and any foreign one.
+# The commands are demo: text; the S7 scratch config held the same table, so Codex's
+# trusted_hash applies.
+
+[features]
+hooks = true
+
+[[hooks.SessionStart]]
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "demo: other tool hook SessionStart"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "demo: swarmalade hook SessionStart"

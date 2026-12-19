@@ -1,0 +1,2 @@
+{"id": "00000000-0000-7000-8000-0000000000e5", "source": "demo:exec", "thread_source": "demo:user", "history_mode": "demo:paginated", "archived": 0, "archived_at": null, "agent_nickname": null, "agent_path": null, "agent_role": null, "attached_thread_parent_id": null}
+{"id": "00000000-0000-7000-8000-0000000000e6", "source": "demo:cli", "thread_source": "demo:user", "history_mode": "demo:paginated", "archived": 0, "archived_at": null, "agent_nickname": null, "agent_path": null, "agent_role": null, "attached_thread_parent_id": null}

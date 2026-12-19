@@ -1,0 +1,26 @@
+{"timestamp": "2026-01-07T09:00:06.784Z", "type": "session_meta", "ordinal": 0, "payload": {"cli_version": "demo:0.178.0", "history_mode": "demo:paginated", "id": "00000000-0000-7000-8000-0000000000d0", "model_provider": "demo:openai", "originator": "demo:codex-tui", "session_id": "00000000-0000-7000-8000-0000000000d0", "source": "demo:cli", "thread_source": "demo:user", "timestamp": "2026-01-07T09:00:00.000Z"}}
+{"timestamp": "2026-01-07T09:00:06.784Z", "type": "event_msg", "ordinal": 1, "payload": {"collaboration_mode_kind": "demo:default", "root_turn_id": "00000000-0000-7000-9000-0000000000e4", "started_at": 1767776399, "turn_attribution": {"initiating_agent_path": null, "parent_turn_id": null, "root_turn_id": "00000000-0000-7000-9000-0000000000e4", "turn_id": "00000000-0000-7000-9000-0000000000e4", "turn_trigger": "demo:unlisted"}, "turn_id": "00000000-0000-7000-9000-0000000000e4", "type": "task_started"}}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "response_item", "ordinal": 2, "payload": {"type": "additional_tools"}}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "response_item", "ordinal": 3, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "response_item", "ordinal": 4, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "response_item", "ordinal": 5, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "response_item", "ordinal": 6, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "response_item", "ordinal": 7, "payload": {"role": "user", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "world_state", "ordinal": 8}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "turn_context", "ordinal": 9, "payload": {"turn_id": "00000000-0000-7000-9000-0000000000e4"}}
+{"timestamp": "2026-01-07T09:00:07.711Z", "type": "event_msg", "ordinal": 10, "payload": {"type": "thread_settings_applied"}}
+{"timestamp": "2026-01-07T09:00:09.172Z", "type": "response_item", "ordinal": 11, "payload": {"role": "user", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:09.172Z", "type": "event_msg", "ordinal": 12, "payload": {"completed_at_ms": 1767776401347, "item": {"id": "item_demo0060", "type": "UserMessage"}, "started_at_ms": 1767776401347, "thread_id": "00000000-0000-7000-8000-0000000000d0", "turn_id": "00000000-0000-7000-9000-0000000000e4", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:09.172Z", "type": "response_item", "ordinal": 13, "payload": {"type": "configuration_update"}}
+{"timestamp": "2026-01-07T09:00:11.214Z", "type": "response_item", "ordinal": 14, "payload": {"call_id": "call_demo0073", "name": "demo:spawn_agent", "namespace": "demo:collaboration", "type": "function_call"}}
+{"timestamp": "2026-01-07T09:00:11.340Z", "type": "token_usage_record", "ordinal": 15}
+{"timestamp": "2026-01-07T09:00:11.713Z", "type": "event_msg", "ordinal": 16, "payload": {"completed_at_ms": 1767776403812, "item": {"agent_path": "demo: agent-path-2", "agent_thread_id": "00000000-0000-7000-a000-0000000000d3", "id": "call_demo0073", "kind": "started", "type": "SubAgentActivity"}, "started_at_ms": 1767776403812, "thread_id": "00000000-0000-7000-8000-0000000000d0", "turn_id": "00000000-0000-7000-9000-0000000000e4", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:11.848Z", "type": "response_item", "ordinal": 17, "payload": {"call_id": "call_demo0073", "type": "function_call_output"}}
+{"timestamp": "2026-01-07T09:00:11.848Z", "type": "event_msg", "ordinal": 18, "payload": {"type": "token_count"}}
+{"timestamp": "2026-01-07T09:00:11.908Z", "type": "world_state", "ordinal": 19}
+{"timestamp": "2026-01-07T09:00:14.025Z", "type": "event_msg", "ordinal": 20, "payload": {"completed_at_ms": 1767776406267, "item": {"id": "item_demo0061", "type": "AgentMessage"}, "started_at_ms": 1767776406239, "thread_id": "00000000-0000-7000-8000-0000000000d0", "turn_id": "00000000-0000-7000-9000-0000000000e4", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:14.025Z", "type": "response_item", "ordinal": 21, "payload": {"role": "assistant", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:14.392Z", "type": "token_usage_record", "ordinal": 22}
+{"timestamp": "2026-01-07T09:00:14.392Z", "type": "event_msg", "ordinal": 23, "payload": {"type": "token_count"}}
+{"timestamp": "2026-01-07T09:00:14.914Z", "type": "event_msg", "ordinal": 24, "payload": {"completed_at": 1767776407, "duration_ms": 7943, "root_turn_id": "00000000-0000-7000-9000-0000000000e4", "started_at": 1767776399, "turn_id": "00000000-0000-7000-9000-0000000000e4", "type": "task_complete"}}
+{"timestamp": "2026-01-07T09:00:32.695Z", "type": "event_msg", "ordinal": 25, "payload": {"completed_at_ms": 1767776424918, "item": {"agent_path": "demo: agent-path-2", "agent_thread_id": "00000000-0000-7000-a000-0000000000d3", "id": "subagent-completed-00000000-0000-7000-9000-0000000000e5", "kind": "completed", "type": "SubAgentActivity"}, "started_at_ms": 1767776424915, "thread_id": "00000000-0000-7000-8000-0000000000d0", "turn_id": "00000000-0000-7000-9000-0000000000e4", "type": "item_completed"}}

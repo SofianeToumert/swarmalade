@@ -1,0 +1,33 @@
+{"timestamp": "2026-01-07T09:00:00.330Z", "type": "session_meta", "ordinal": 0, "payload": {"cli_version": "demo:0.178.0", "history_mode": "demo:paginated", "id": "00000000-0000-7000-8000-0000000000df", "model_provider": "demo:openai", "originator": "demo:s7_appserver_client", "session_id": "00000000-0000-7000-8000-0000000000df", "source": "demo:vscode", "timestamp": "2026-01-07T09:00:00.000Z"}}
+{"timestamp": "2026-01-07T09:00:00.330Z", "type": "event_msg", "ordinal": 1, "payload": {"collaboration_mode_kind": "demo:default", "root_turn_id": "00000000-0000-7000-9000-000000000100", "started_at": 1767776399, "turn_attribution": {"initiating_agent_path": null, "parent_turn_id": null, "root_turn_id": "00000000-0000-7000-9000-000000000100", "turn_id": "00000000-0000-7000-9000-000000000100", "turn_trigger": null}, "turn_id": "00000000-0000-7000-9000-000000000100", "type": "task_started"}}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "response_item", "ordinal": 2, "payload": {"type": "additional_tools"}}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "response_item", "ordinal": 3, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "response_item", "ordinal": 4, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "response_item", "ordinal": 5, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "response_item", "ordinal": 6, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "response_item", "ordinal": 7, "payload": {"role": "user", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "world_state", "ordinal": 8}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "turn_context", "ordinal": 9, "payload": {"turn_id": "00000000-0000-7000-9000-000000000100"}}
+{"timestamp": "2026-01-07T09:00:01.396Z", "type": "event_msg", "ordinal": 10, "payload": {"type": "thread_settings_applied"}}
+{"timestamp": "2026-01-07T09:00:01.735Z", "type": "response_item", "ordinal": 11, "payload": {"role": "user", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.735Z", "type": "event_msg", "ordinal": 12, "payload": {"completed_at_ms": 1767776400460, "item": {"id": "item_demo0101", "type": "UserMessage"}, "started_at_ms": 1767776400460, "thread_id": "00000000-0000-7000-8000-0000000000df", "turn_id": "00000000-0000-7000-9000-000000000100", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:01.735Z", "type": "response_item", "ordinal": 13, "payload": {"type": "configuration_update"}}
+{"timestamp": "2026-01-07T09:00:06.193Z", "type": "response_item", "ordinal": 14, "payload": {"call_id": "call_demo0099", "name": "demo:spawn_agent", "namespace": "demo:collaboration", "type": "function_call"}}
+{"timestamp": "2026-01-07T09:00:06.193Z", "type": "token_usage_record", "ordinal": 15}
+{"timestamp": "2026-01-07T09:00:06.256Z", "type": "event_msg", "ordinal": 16, "payload": {"completed_at_ms": 1767776405104, "item": {"agent_path": "demo: agent-path-2", "agent_thread_id": "00000000-0000-7000-a000-0000000000dc", "id": "call_demo0099", "kind": "started", "type": "SubAgentActivity"}, "started_at_ms": 1767776405103, "thread_id": "00000000-0000-7000-8000-0000000000df", "turn_id": "00000000-0000-7000-9000-000000000100", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:06.555Z", "type": "response_item", "ordinal": 17, "payload": {"call_id": "call_demo0099", "type": "function_call_output"}}
+{"timestamp": "2026-01-07T09:00:06.555Z", "type": "event_msg", "ordinal": 18, "payload": {"type": "token_count"}}
+{"timestamp": "2026-01-07T09:00:06.555Z", "type": "world_state", "ordinal": 19}
+{"timestamp": "2026-01-07T09:00:08.498Z", "type": "response_item", "ordinal": 20, "payload": {"call_id": "call_demo0100", "name": "demo:spawn_agent", "namespace": "demo:collaboration", "type": "function_call"}}
+{"timestamp": "2026-01-07T09:00:08.654Z", "type": "token_usage_record", "ordinal": 21}
+{"timestamp": "2026-01-07T09:00:08.785Z", "type": "event_msg", "ordinal": 22, "payload": {"completed_at_ms": 1767776407577, "item": {"agent_path": "demo: agent-path-3", "agent_thread_id": "00000000-0000-7000-a000-0000000000dd", "id": "call_demo0100", "kind": "started", "type": "SubAgentActivity"}, "started_at_ms": 1767776407576, "thread_id": "00000000-0000-7000-8000-0000000000df", "turn_id": "00000000-0000-7000-9000-000000000100", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:09.002Z", "type": "response_item", "ordinal": 23, "payload": {"call_id": "call_demo0100", "type": "function_call_output"}}
+{"timestamp": "2026-01-07T09:00:09.002Z", "type": "event_msg", "ordinal": 24, "payload": {"type": "token_count"}}
+{"timestamp": "2026-01-07T09:00:09.002Z", "type": "world_state", "ordinal": 25}
+{"timestamp": "2026-01-07T09:00:10.409Z", "type": "response_item", "ordinal": 26, "payload": {"call_id": "call_demo0101", "name": "demo:wait_agent", "namespace": "demo:collaboration", "type": "function_call"}}
+{"timestamp": "2026-01-07T09:00:10.718Z", "type": "token_usage_record", "ordinal": 27}
+{"timestamp": "2026-01-07T09:00:11.103Z", "type": "event_msg", "ordinal": 28, "payload": {"completed_at_ms": 1767776409897, "item": {"agent_path": "demo: agent-path-2", "agent_thread_id": "00000000-0000-7000-a000-0000000000dc", "id": "subagent-completed-00000000-0000-7000-9000-000000000101", "kind": "completed", "type": "SubAgentActivity"}, "started_at_ms": 1767776409897, "thread_id": "00000000-0000-7000-8000-0000000000df", "turn_id": "00000000-0000-7000-9000-000000000100", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:11.103Z", "type": "response_item", "ordinal": 29, "payload": {"call_id": "call_demo0101", "type": "function_call_output"}}
+{"timestamp": "2026-01-07T09:00:11.103Z", "type": "event_msg", "ordinal": 30, "payload": {"type": "token_count"}}
+{"timestamp": "2026-01-07T09:00:11.163Z", "type": "response_item", "ordinal": 31, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:11.441Z", "type": "event_msg", "ordinal": 32, "payload": {"completed_at": 1767776410, "reason": "demo:interrupted", "root_turn_id": "00000000-0000-7000-9000-000000000100", "started_at": 1767776399, "turn_id": "00000000-0000-7000-9000-000000000100", "type": "turn_aborted"}}

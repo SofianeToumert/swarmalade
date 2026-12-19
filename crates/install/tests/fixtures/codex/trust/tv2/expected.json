@@ -1,0 +1,10 @@
+{
+  "canonical_json": "{\"event_name\":\"pre_tool_use\",\"hooks\":[{\"async\":false,\"command\":\"demo: swarmalade hook PreToolUse\",\"timeout\":600,\"type\":\"command\"}],\"matcher\":\"Bash\"}",
+  "digest": "sha256:5d4a0e2ca93f1cde0bfc4c18638c7fac4535a574c0dcdc476e98be9b73329ca4",
+  "digest_provenance": "observed",
+  "event": "PreToolUse",
+  "group_index": 0,
+  "handler_index": 0,
+  "key": "/home/dev/.codex/config.toml:pre_tool_use:0:0",
+  "key_provenance": "synthetic"
+}

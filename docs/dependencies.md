@@ -35,6 +35,7 @@ crate opts in, commit the resulting `Cargo.lock` update with it (CI builds with
 | sysinfo | 0.40.5 | no defaults, `system` | adapters (process scan) | 1.95 | `system` enables the system API used for the process scan (also CPU and memory); drops components, disks, GPU, network and users. `System::new()` returns `Result` in 0.40. |
 | jsonc-parser | 0.34.2 | `cst` | install | none declared | The crate has no default features. |
 | toml | 1.2.3 | no defaults, `std`, `parse`, `serde` | install (Codex `config.toml`), cli (own config) | 1.85 | Read-only: no `display` writer. |
+| sha2 (dev) | 0.11.3 | no defaults | install (Codex hook trust vectors, INST-10) | 1.88 | SHA-256 only. Test-only until `doctor` computes the trust hash (INST-10); moving it to a normal dependency is a separate change. |
 | insta (dev) | 1.49.0 | defaults | tui, install, viz | 1.66 | Add `json` or `redactions` when needed. |
 | proptest (dev) | 1.12.0 | defaults | core, viz | 1.88 | Added beyond the [issue #5](https://github.com/SofianeToumert/swarmalade/issues/5) list, for property tests. |
 | tempfile (dev) | 3.27.0 | defaults | store, install, adapters, cli | 1.63 | |
@@ -145,4 +146,4 @@ Never add the scratch member to the repository.
    it was only changed in the scratch copy) and update this page in the same
    change.
 
-Last checked: 2026-12-12, rustc 1.97.1, on `aarch64-apple-darwin`.
+Last checked: 2026-12-19 (sha2 row; the others 2026-12-12), rustc 1.97.1, on `aarch64-apple-darwin`.

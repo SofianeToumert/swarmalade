@@ -1,0 +1,19 @@
+{"timestamp": "2026-01-07T09:00:00.646Z", "type": "session_meta", "ordinal": 0, "payload": {"cli_version": "demo:0.178.0", "history_mode": "demo:paginated", "id": "00000000-0000-7000-8000-0000000000e8", "model_provider": "demo:openai", "originator": "demo:codex_exec", "session_id": "00000000-0000-7000-8000-0000000000e8", "source": "demo:exec", "thread_source": "demo:user", "timestamp": "2026-01-07T09:00:00.000Z"}}
+{"timestamp": "2026-01-07T09:00:00.646Z", "type": "event_msg", "ordinal": 1, "payload": {"collaboration_mode_kind": "demo:default", "root_turn_id": "00000000-0000-7000-9000-00000000010c", "started_at": 1767776399, "turn_attribution": {"initiating_agent_path": null, "parent_turn_id": null, "root_turn_id": "00000000-0000-7000-9000-00000000010c", "turn_id": "00000000-0000-7000-9000-00000000010c", "turn_trigger": "demo:unlisted"}, "turn_id": "00000000-0000-7000-9000-00000000010c", "type": "task_started"}}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "response_item", "ordinal": 2, "payload": {"type": "additional_tools"}}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "response_item", "ordinal": 3, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "response_item", "ordinal": 4, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "response_item", "ordinal": 5, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "response_item", "ordinal": 6, "payload": {"role": "developer", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "response_item", "ordinal": 7, "payload": {"role": "user", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "world_state", "ordinal": 8}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "turn_context", "ordinal": 9, "payload": {"turn_id": "00000000-0000-7000-9000-00000000010c"}}
+{"timestamp": "2026-01-07T09:00:01.029Z", "type": "event_msg", "ordinal": 10, "payload": {"type": "thread_settings_applied"}}
+{"timestamp": "2026-01-07T09:00:01.305Z", "type": "response_item", "ordinal": 11, "payload": {"role": "user", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:01.305Z", "type": "event_msg", "ordinal": 12, "payload": {"completed_at_ms": 1767776400238, "item": {"id": "item_demo0116", "type": "UserMessage"}, "started_at_ms": 1767776400238, "thread_id": "00000000-0000-7000-8000-0000000000e8", "turn_id": "00000000-0000-7000-9000-00000000010c", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:01.305Z", "type": "response_item", "ordinal": 13, "payload": {"type": "configuration_update"}}
+{"timestamp": "2026-01-07T09:00:02.135Z", "type": "event_msg", "ordinal": 14, "payload": {"completed_at_ms": 1767776401040, "item": {"id": "item_demo0117", "type": "AgentMessage"}, "started_at_ms": 1767776400980, "thread_id": "00000000-0000-7000-8000-0000000000e8", "turn_id": "00000000-0000-7000-9000-00000000010c", "type": "item_completed"}}
+{"timestamp": "2026-01-07T09:00:02.135Z", "type": "response_item", "ordinal": 15, "payload": {"role": "assistant", "type": "message"}}
+{"timestamp": "2026-01-07T09:00:02.135Z", "type": "token_usage_record", "ordinal": 16}
+{"timestamp": "2026-01-07T09:00:02.135Z", "type": "event_msg", "ordinal": 17, "payload": {"type": "token_count"}}
+{"timestamp": "2026-01-07T09:00:02.286Z", "type": "event_msg", "ordinal": 18, "payload": {"completed_at": 1767776401, "duration_ms": 1666, "root_turn_id": "00000000-0000-7000-9000-00000000010c", "started_at": 1767776399, "turn_id": "00000000-0000-7000-9000-00000000010c", "type": "task_complete"}}
