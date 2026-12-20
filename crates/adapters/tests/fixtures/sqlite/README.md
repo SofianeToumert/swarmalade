@@ -2,7 +2,7 @@
 
 Spike S8 ([#15](https://github.com/SofianeToumert/swarmalade/issues/15)): a read-only reader (`mode=ro`) on a WAL database across the writer lifecycle, replacement, missing and stale sidecars, checkpoints and schema changes. Tests: `crates/adapters/tests/sqlite_ro.rs` (unix only). Rules: privacy.md RO-1, RO-2, RO-7, PD44; states.md SRC-5, D55.
 
-Provenance: SQLite 3.55.0, compiled by rusqlite 0.44.0 with `bundled` (`rusqlite::version()`, pinned by `ro_7_bundled_sqlite_version_matches_fixture`), on macOS 27.2.1 arm64 with rustc 1.97.1. Linux is to confirm: the Ubuntu CI job runs the same test on the next push to `main`. No real agent database was opened at any point; no database file is committed (HYG-1). Every database byte is generated at test time, in a new `tempfile` tempdir per instance, by the test's own child writer.
+Provenance: SQLite 3.55.0, compiled by rusqlite 0.44.0 with `bundled` (`rusqlite::version()`, pinned by `ro_7_bundled_sqlite_version_matches_fixture`), on macOS 27.2.1 arm64 with rustc 1.97.1. Linux (ubuntu-latest, x86_64) is confirmed: the CI job ran the same test on `f3058e5` and every case matched these fixtures ([CI run 50627472917](https://github.com/SofianeToumert/swarmalade/actions/runs/50627472917)). No real agent database was opened at any point; no database file is committed (HYG-1). Every database byte is generated at test time, in a new `tempfile` tempdir per instance, by the test's own child writer.
 
 ## Lockstep model
 
