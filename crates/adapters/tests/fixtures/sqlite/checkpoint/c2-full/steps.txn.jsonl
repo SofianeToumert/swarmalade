@@ -1,0 +1,17 @@
+{"seq":1,"actor":"writer","op":{"open":{"autockpt":"off"}},"obs":{"files":{"db":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":2,"actor":"writer","op":{"schema":{"gen":1,"table":true}},"obs":{"files":{"shm":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":3,"actor":"writer","op":{"insert":{"blob":64,"from":1,"to":3}},"obs":{"files":{"wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":4,"actor":"writer","op":{"insert":{"blob":64,"from":4,"to":6}},"obs":{"files":{"wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":5,"actor":"reader","op":{"open":{"conn":"kept","role":"db","uri":"ro"}},"pre":{"path_exists":true}}
+{"seq":6,"actor":"reader","op":"begin_read"}
+{"seq":7,"actor":"reader","op":"read","pre":{"path_exists":true},"expect":{"gen":1,"ids":[1,2,3,4,5,6]},"obs":{"gen":1,"ids":[1,2,3,4,5,6],"verdict":"current"}}
+{"seq":8,"actor":"writer","op":{"insert":{"blob":64,"from":7,"to":9}},"obs":{"files":{"wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":9,"actor":"reader","op":"read","pre":{"txn":"open","path_exists":true},"expect":{"gen":1,"ids":[1,2,3,4,5,6],"snapshot":"pinned"},"obs":{"gen":1,"ids":[1,2,3,4,5,6],"verdict":"pinned"}}
+{"seq":10,"actor":"writer","op":{"checkpoint":{"mode":"FULL"}},"pre":{"txn":"open","population":["W","K"]},"expect":{"ckpt_busy":1},"obs":{"ckpt":[1,6,5],"files":{"db":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":11,"actor":"fs","op":{"stat":{"roles":["wal"]}},"obs":{"files":{"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":12,"actor":"reader","op":"read","pre":{"txn":"open","path_exists":true},"expect":{"gen":1,"ids":[1,2,3,4,5,6],"snapshot":"pinned"},"obs":{"gen":1,"ids":[1,2,3,4,5,6],"verdict":"pinned"}}
+{"seq":13,"actor":"reader","op":"end_read"}
+{"seq":14,"actor":"reader","op":"read","pre":{"txn":"none","path_exists":true},"expect":{"gen":1,"ids":[1,2,3,4,5,6,7,8,9]},"obs":{"gen":1,"ids":[1,2,3,4,5,6,7,8,9],"verdict":"current"}}
+{"seq":15,"actor":"reader","op":"close"}
+{"seq":16,"actor":"writer","op":"close","pre":{"population":["W"]},"obs":{"files":{"db":{"id":"same","len":"grew","mode":"0644"},"shm":{"id":"deleted","len":"absent"},"wal":{"id":"deleted","len":"absent"}}}}
+{"seq":17,"actor":"writer","op":"exit"}

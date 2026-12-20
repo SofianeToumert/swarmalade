@@ -1,0 +1,11 @@
+{"seq":1,"actor":"writer","op":{"open":{"autockpt":"off"}},"obs":{"files":{"db":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":2,"actor":"writer","op":{"schema":{"gen":1,"table":true}},"obs":{"files":{"shm":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":3,"actor":"writer","op":{"insert":{"blob":64,"from":1,"to":3}},"obs":{"files":{"wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":4,"actor":"reader","op":{"open":{"conn":"kept","role":"db","uri":"ro"}},"pre":{"path_exists":true}}
+{"seq":5,"actor":"reader","op":"read","pre":{"path_exists":true},"expect":{"gen":1,"ids":[1,2,3]},"obs":{"gen":1,"ids":[1,2,3],"verdict":"current"}}
+{"seq":6,"actor":"writer","op":{"alter":{"variant":"add_column"}},"pre":{"population":["W","K"],"cached":true},"expect":{"cols":3},"obs":{"cols":3,"files":{"wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":7,"actor":"reader","op":"identity_check","pre":{"path_exists":true},"obs":{"identity":"same"}}
+{"seq":8,"actor":"reader","op":"read","pre":{"path_exists":true},"expect":{"gen":1,"ids":[1,2,3]},"obs":{"gen":1,"ids":[1,2,3],"verdict":"current"}}
+{"seq":9,"actor":"reader","op":"close"}
+{"seq":10,"actor":"writer","op":"close","pre":{"population":["W"]},"obs":{"files":{"db":{"id":"same","len":"grew","mode":"0644"},"shm":{"id":"deleted","len":"absent"},"wal":{"id":"deleted","len":"absent"}}}}
+{"seq":11,"actor":"writer","op":"exit"}

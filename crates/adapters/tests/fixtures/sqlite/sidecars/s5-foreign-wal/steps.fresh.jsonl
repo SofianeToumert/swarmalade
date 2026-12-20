@@ -1,0 +1,16 @@
+{"seq":1,"actor":"writer","op":{"open":{"autockpt":"off"}},"obs":{"files":{"db":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":2,"actor":"writer","op":{"schema":{"gen":1,"table":true}},"obs":{"files":{"shm":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":3,"actor":"writer","op":{"insert":{"blob":64,"from":1,"to":3}},"obs":{"files":{"wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":4,"actor":"writer","op":"close","pre":{"population":["W"]},"obs":{"files":{"db":{"id":"same","len":"grew","mode":"0644"},"shm":{"id":"deleted","len":"absent"},"wal":{"id":"deleted","len":"absent"}}}}
+{"seq":5,"actor":"writer","op":"exit"}
+{"seq":6,"actor":"writer","op":{"open":{"autockpt":"off","role":"stage/db"}},"obs":{"files":{"stage/db":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":7,"actor":"writer","op":{"schema":{"gen":2,"table":true}},"obs":{"files":{"stage/shm":{"id":"created","len":"nonzero","mode":"0644"},"stage/wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":8,"actor":"writer","op":{"insert":{"blob":64,"from":1,"to":5}},"obs":{"files":{"stage/wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":9,"actor":"writer","op":"kill","pre":{"population":["W2"]}}
+{"seq":10,"actor":"fs","op":{"stat":{"roles":["stage/wal","wal"]}},"pre":{"files":{"stage/wal":{"len":"nonzero"},"wal":{"len":"absent"}}},"obs":{"files":{"stage/wal":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"absent","len":"absent"}}}}
+{"seq":11,"actor":"fs","op":{"copy":{"dst_dir":"live","src":["stage/wal"]}},"obs":{"files":{"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":12,"actor":"fs","op":{"stat":{"roles":["wal"]}},"pre":{"files":{"wal":{"len":"nonzero"}}},"obs":{"files":{"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":13,"actor":"reader","op":{"open":{"conn":"fresh","role":"db","uri":"ro"}},"pre":{"path_exists":true}}
+{"seq":14,"actor":"reader","op":"read","pre":{"path_exists":true},"expect":{"gen":1,"ids":[1,2,3]},"obs":{"gen":2,"ids":[1,2,3,4,5],"files":{"shm":{"id":"created","len":"nonzero","mode":"0644"}},"verdict":"foreign"}}
+{"seq":15,"actor":"reader","op":"close"}
+{"seq":16,"actor":"fs","op":{"stat":{"roles":["db","wal","shm"]}},"obs":{"files":{"db":{"id":"created","len":"nonzero","mode":"0644"},"shm":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"same","len":"nonzero","mode":"0644"}}}}

@@ -1,0 +1,13 @@
+{"seq":1,"actor":"writer","op":{"open":{"autockpt":"off"}},"obs":{"files":{"db":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":2,"actor":"writer","op":{"schema":{"gen":1,"table":true}},"obs":{"files":{"shm":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":3,"actor":"writer","op":{"insert":{"blob":64,"from":1,"to":3}},"obs":{"files":{"wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":4,"actor":"writer","op":{"checkpoint":{"mode":"TRUNCATE"}},"pre":{"population":["W"]},"expect":{"ckpt_busy":0},"obs":{"ckpt":[0,0,0],"files":{"db":{"id":"same","len":"grew","mode":"0644"},"wal":{"id":"same","len":"zero","mode":"0644"}}}}
+{"seq":5,"actor":"writer","op":{"insert":{"blob":64,"from":4,"to":6}},"obs":{"files":{"wal":{"id":"same","len":"grew","mode":"0644"}}}}
+{"seq":6,"actor":"fs","op":{"stat":{"roles":["db","wal","shm"]}},"pre":{"files":{"shm":{"len":"nonzero"},"wal":{"len":"nonzero"}}},"obs":{"files":{"db":{"id":"created","len":"nonzero","mode":"0644"},"shm":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":7,"actor":"fs","op":{"copy":{"dst_dir":"copy_ro","src":["db","wal","shm"]}},"pre":{"population":["W"]},"obs":{"files":{"copy_ro/db":{"id":"created","len":"nonzero","mode":"0644"},"copy_ro/shm":{"id":"created","len":"nonzero","mode":"0644"},"copy_ro/wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":8,"actor":"writer","op":"close","pre":{"population":["W"]},"obs":{"files":{"shm":{"id":"deleted","len":"absent"},"wal":{"id":"deleted","len":"absent"}}}}
+{"seq":9,"actor":"writer","op":"exit"}
+{"seq":10,"actor":"reader","op":{"open":{"conn":"fresh","role":"copy_ro/db","uri":"ro"}},"pre":{"path_exists":true}}
+{"seq":11,"actor":"reader","op":"read","pre":{"path_exists":true},"expect":{"gen":1,"ids":[1,2,3,4,5,6]},"obs":{"gen":1,"ids":[1,2,3,4,5,6],"verdict":"current"}}
+{"seq":12,"actor":"reader","op":"close"}
+{"seq":13,"actor":"fs","op":{"stat":{"roles":["copy_ro/db","copy_ro/wal","copy_ro/shm"]}},"obs":{"files":{"copy_ro/db":{"id":"created","len":"nonzero","mode":"0644"},"copy_ro/shm":{"id":"created","len":"nonzero","mode":"0644"},"copy_ro/wal":{"id":"created","len":"nonzero","mode":"0644"}}}}

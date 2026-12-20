@@ -23,7 +23,7 @@ crate opts in, commit the resulting `Cargo.lock` update with it (CI builds with
 |---|---|---|---|---|---|
 | ratatui | 0.30.2 | defaults | tui | 1.88 | Crossterm 0.29 backend. Use `ratatui::crossterm`, no direct crossterm dependency. `TestBackend` errors are `Infallible`. |
 | tui-tree-widget | 0.24.1 | none | tui | 1.86 | Shares ratatui-core 0.1 and ratatui-widgets 0.3 with ratatui. |
-| rusqlite | 0.44.0 | `bundled` | adapters | 1.89 | See [SQLite](#sqlite). |
+| rusqlite | 0.44.0 | `bundled` | adapters (dev-dependency since S8, `tests/sqlite_ro.rs`; normal dependency in [#53](https://github.com/SofianeToumert/swarmalade/issues/53)) | 1.89 | See [SQLite](#sqlite). |
 | notify | 9.0.0 | defaults | tui (may move to store in M1) | 1.91 | FSEvents on macOS, inotify on Linux. No async features. |
 | serde | 1.0.230 | `derive` | core, store, adapters, install, cli | 1.71 | |
 | serde_json | 1.0.157 | defaults | core, store, adapters, install, xtask | 1.71 | |
@@ -76,9 +76,14 @@ Verified with Rust 1.97.1 only. Workspace MSRV verification, and setting
 
 ## SQLite
 
-rusqlite uses `bundled`, which compiles SQLite 3.55.0 into the binary. macOS,
-Linux and the S8 spike all run the same library, whatever the system ships.
-Other agents' databases are opened read-only (`mode=ro`).
+rusqlite uses `bundled`, which compiles SQLite 3.55.0 into the binary, so
+macOS and Linux run the same library, whatever the system ships. Spike S8
+([#15](https://github.com/SofianeToumert/swarmalade/issues/15)) confirmed the
+version with `rusqlite::version()`, and
+`ro_7_bundled_sqlite_version_matches_fixture` fails if it changes. Other
+agents' databases are opened read-only (`mode=ro`): the S8 behaviour table is
+in `crates/adapters/tests/fixtures/sqlite/README.md` (privacy.md RO-1, RO-2,
+RO-7; states.md D55).
 
 ## Re-check
 
@@ -146,4 +151,4 @@ Never add the scratch member to the repository.
    it was only changed in the scratch copy) and update this page in the same
    change.
 
-Last checked: 2026-12-19 (sha2 row; the others 2026-12-12), rustc 1.97.1, on `aarch64-apple-darwin`.
+Last checked: 2026-12-19 (sha2 row, and the full procedure again for S8's adapters opt-in to rusqlite, serde and tempfile: no new duplicate; the others 2026-12-12), rustc 1.97.1, on `aarch64-apple-darwin`.

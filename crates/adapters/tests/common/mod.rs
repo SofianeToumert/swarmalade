@@ -145,6 +145,32 @@ pub fn s7_cases() -> Vec<String> {
         .collect()
 }
 
+/// Every S8 SQLite fixture scenario: each family directory found under
+/// `tests/fixtures/sqlite/` (none listed by hand), sorted, then its
+/// scenarios, sorted.
+pub fn sqlite_cases() -> Vec<String> {
+    scenarios("sqlite")
+        .iter()
+        .flat_map(|f| scenarios(f))
+        .collect()
+}
+
+/// The instances of an S8 case, from its `steps.<instance>.jsonl` files,
+/// sorted.
+pub fn sqlite_instances(case: &str) -> Vec<String> {
+    let mut out: Vec<String> = fs::read_dir(format!("tests/fixtures/{case}"))
+        .unwrap_or_else(|e| panic!("{case}: {e}"))
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .filter_map(|n| {
+            n.strip_prefix("steps.")
+                .and_then(|r| r.strip_suffix(".jsonl"))
+                .map(str::to_owned)
+        })
+        .collect();
+    out.sort();
+    out
+}
+
 /// The thread ids of a case, from its `rollouts/<thread>.jsonl` files, sorted.
 pub fn threads(case: &str) -> Vec<String> {
     let mut out: Vec<String> = fs::read_dir(format!("tests/fixtures/{case}/rollouts"))

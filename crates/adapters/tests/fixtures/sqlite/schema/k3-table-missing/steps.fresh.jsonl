@@ -1,0 +1,7 @@
+{"seq":1,"actor":"writer","op":{"open":{"autockpt":"off"}},"obs":{"files":{"db":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":2,"actor":"writer","op":{"schema":{"gen":1,"table":false}},"obs":{"files":{"shm":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"created","len":"nonzero","mode":"0644"}}}}
+{"seq":3,"actor":"writer","op":"close","pre":{"population":["W"]},"obs":{"files":{"db":{"id":"same","len":"grew","mode":"0644"},"shm":{"id":"deleted","len":"absent"},"wal":{"id":"deleted","len":"absent"}}}}
+{"seq":4,"actor":"reader","op":{"open":{"conn":"fresh","role":"db","uri":"ro"}},"pre":{"path_exists":true}}
+{"seq":5,"actor":"reader","op":"read","pre":{"path_exists":true},"expect":{"gen":1,"ids":[]},"obs":{"phase":"prepare","rc":"ERROR","xrc":1,"files":{"shm":{"id":"created","len":"nonzero","mode":"0644"},"wal":{"id":"created","len":"zero","mode":"0644"}},"verdict":"err","unavailable":"schema_mismatch"}}
+{"seq":6,"actor":"reader","op":"close"}
+{"seq":7,"actor":"writer","op":"exit"}
